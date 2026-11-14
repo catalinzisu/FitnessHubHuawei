@@ -55,7 +55,7 @@ Legendă: **C1–C9** = criteriile din barem.
 
 ## Faza E – Finisare + pregătire susținere (8–14 dec) – C1, C2, C3
 
-- [ ] E1. Layout responsive: landscape, navigation rail pe ecrane late (C1)
+- [x] E1. Layout responsive: landscape, navigation rail pe ecrane late (C1)
 - [ ] E2. Stări loading / empty / error pe fiecare ecran cu rețea (C1, C2)
 - [ ] E3. Test de crash-uri: rotire pe fiecare ecran, mod avion, date invalide (C2)
 - [ ] E4. Politica de confidențialitate actualizată (server, Firebase, Gemini)
