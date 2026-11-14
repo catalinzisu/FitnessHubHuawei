@@ -43,7 +43,7 @@ Legendă: **C1–C9** = criteriile din barem.
 - [x] C5. Ktor Client + kotlinx.serialization, bearer token, `Dispatchers.IO`, erori tipizate
 - [x] C6. URL-ul serverului din `local.properties` → `BuildConfig` (nimic hardcodat)
 - [x] C7. Sincronizare zile de antrenament + antrenamente (WorkManager, constrângere de rețea, retry)
-- [ ] C8. Banner „server indisponibil / offline”; aplicația merge complet și fără server
+- [x] C8. Banner „server indisponibil / offline”; aplicația merge complet și fără server
 
 ## Faza D – AI coach prin server (1–7 dec) – C6, C8, C9
 

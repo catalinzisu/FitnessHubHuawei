@@ -3,6 +3,9 @@ package ro.fitnesshub.sync
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ro.fitnesshub.api.TemplateResponse
@@ -57,10 +60,20 @@ class ServerSync(
     /** Only one pass at a time (the periodic and the one-off worker could start together). */
     private val mutex = Mutex()
 
+    private val _lastResult = MutableStateFlow<Result?>(null)
+
+    /** How the latest pass ended (null before the first one); the offline banner shows it. */
+    val lastResult: StateFlow<Result?> = _lastResult.asStateFlow()
+
+    /** One sync pass. Called by [ServerSyncWorker], and by the banner's Retry button. */
     suspend fun sync(): Result = mutex.withLock {
+        runPass().also { _lastResult.value = it }
+    }
+
+    private suspend fun runPass(): Result {
         if (!api.isConfigured) return Result.Skipped
         val uid = auth.currentUserNow()?.uid ?: return Result.Skipped
-        try {
+        return try {
             forgetOtherAccount(uid)
             pushDeletions()
             pushTemplates()

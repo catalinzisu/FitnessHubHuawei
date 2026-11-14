@@ -1,6 +1,7 @@
 package ro.fitnesshub.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -34,6 +35,7 @@ import ro.fitnesshub.ui.auth.LoginScreen
 import ro.fitnesshub.ui.auth.RegisterScreen
 import ro.fitnesshub.ui.auth.ResetPasswordScreen
 import ro.fitnesshub.ui.common.ComingSoonScreen
+import ro.fitnesshub.ui.common.SyncBannerView
 import ro.fitnesshub.ui.dashboard.DashboardScreen
 import ro.fitnesshub.ui.log.LogScreen
 import ro.fitnesshub.ui.privacy.PrivacyPolicyScreen
@@ -70,16 +72,20 @@ fun AppNavHost(startAtSignIn: Boolean) {
 
     Scaffold(
         bottomBar = {
-            if (!inAuth) NavigationBar {
-                TopDestination.entries.forEach { tab ->
-                    // A tab stays selected on every screen inside its graph (e.g. a workout opened from the Workout tab).
-                    val selected = currentDestination?.hierarchy?.any { it.hasRoute(tab.graph::class) } == true
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = { navController.navigateToTab(tab) },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
-                    )
+            if (!inAuth) Column {
+                // Offline / server unavailable: on every tab, right above the tabs.
+                SyncBannerView()
+                NavigationBar {
+                    TopDestination.entries.forEach { tab ->
+                        // A tab stays selected on every screen inside its graph (e.g. a workout opened from the Workout tab).
+                        val selected = currentDestination?.hierarchy?.any { it.hasRoute(tab.graph::class) } == true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { navController.navigateToTab(tab) },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) },
+                        )
+                    }
                 }
             }
         },

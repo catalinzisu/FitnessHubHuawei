@@ -19,6 +19,8 @@
 
     <!-- Talking to our server and to Firebase. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- NetworkMonitor: is the phone online? (for the offline banner) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Rest timer buzz. -->
     <uses-permission android:name="android.permission.VIBRATE" />

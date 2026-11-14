@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ro.fitnesshub.data.GymRepository
 import ro.fitnesshub.data.HealthRepository
+import ro.fitnesshub.data.NetworkMonitor
 import ro.fitnesshub.data.auth.AuthRepository
 import ro.fitnesshub.data.auth.SignInChoice
 import ro.fitnesshub.data.remote.FitnessApi
@@ -93,6 +94,8 @@ class AppContainer(context: Context) {
 
     /** Our Ktor server; the address comes from local.properties through BuildConfig. */
     val fitnessApi: FitnessApi by lazy { FitnessApi(BuildConfig.SERVER_URL, authRepository) }
+
+    val networkMonitor: NetworkMonitor by lazy { NetworkMonitor(appContext) }
 
     /** Training days and workouts ↔ the server; run by ServerSyncWorker. */
     val serverSync: ServerSync by lazy { ServerSync(fitnessApi, database.gymDao(), authRepository, appContext) }

@@ -162,6 +162,12 @@
     <string name="api_error_server">The server had a problem (HTTP %1$d). Try again later.</string>
     <string name="api_error_unexpected">The server\'s answer couldn\'t be read.</string>
 
+    <!-- Banner above the bottom tabs when syncing with the server has to wait -->
+    <string name="banner_offline">You\'re offline. Everything still works; changes sync when you\'re back online.</string>
+    <string name="banner_server_unavailable">Server unavailable. Your data is safe on the phone and syncs later.</string>
+    <string name="banner_sync_problem">Couldn\'t sync with the server. If this keeps happening, sign out and in again.</string>
+    <string name="banner_retry">Retry</string>
+
     <!-- Sign-in (Firebase Authentication) -->
     <string name="auth_email">Email</string>
     <string name="auth_password">Password</string>
