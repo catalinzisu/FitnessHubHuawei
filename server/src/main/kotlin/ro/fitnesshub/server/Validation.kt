@@ -1,9 +1,13 @@
 package ro.fitnesshub.server
 
+import ro.fitnesshub.api.CoachRequest
+import ro.fitnesshub.api.DailyValue
 import ro.fitnesshub.api.ProfileDto
 import ro.fitnesshub.api.TemplateRequest
 import ro.fitnesshub.api.WorkoutRequest
 import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
 /**
  * Rules for request bodies. The server never trusts the app: anything can send it JSON.
@@ -69,7 +73,58 @@ object Validation {
         }
     }
 
+    const val MAX_QUESTION = 300
+    const val MAX_COACH_LIFTS = 100
+    const val MAX_COACH_SETS = 5_000
+    const val MAX_COACH_DAYS = 120
+    private const val MAX_COACH_PROBLEMS = 20
+
+    /**
+     * The AI coach's request. Dates must be real days (the plateau detector counts with them),
+     * and the sizes are capped so nobody can send the AI a huge prompt at our cost.
+     * Lists at most [MAX_COACH_PROBLEMS] problems: a broken summary could otherwise give thousands.
+     */
+    fun coach(r: CoachRequest): List<String> = buildList {
+        text("question", r.question, MAX_QUESTION)
+        val s = r.summary
+        date("summary.today", s.today)
+        if (s.lifts.size > MAX_COACH_LIFTS) add("summary.lifts: at most $MAX_COACH_LIFTS")
+        if (s.lifts.sumOf { lift -> lift.sessions.sumOf { it.sets.size } } > MAX_COACH_SETS) {
+            add("summary: at most $MAX_COACH_SETS sets in total")
+        }
+        s.lifts.forEachIndexed { i, lift ->
+            val at = "summary.lifts[$i]"
+            text("$at.exercise", lift.exercise, MAX_EXERCISE_NAME)
+            muscle("$at.muscle", lift.muscle)
+            lift.sessions.forEachIndexed { j, session ->
+                date("$at.sessions[$j].date", session.date)
+                session.sets.forEachIndexed { k, set ->
+                    range("$at.sessions[$j].sets[$k].weightKg", set.weightKg, 0.0..1000.0)
+                    range("$at.sessions[$j].sets[$k].reps", set.reps, 1..100)
+                }
+            }
+        }
+        days("summary.sleep", s.sleep, 0.0..24.0)
+        days("summary.restingHr", s.restingHr, 25.0..200.0)
+    }.take(MAX_COACH_PROBLEMS)
+
     // ---- Small helpers that add a message when a rule is broken ----
+
+    private fun MutableList<String>.date(field: String, value: String) {
+        try {
+            LocalDate.parse(value)
+        } catch (e: DateTimeParseException) {
+            add("$field must be a day like 2026-11-14")
+        }
+    }
+
+    private fun MutableList<String>.days(field: String, values: List<DailyValue>, allowed: ClosedFloatingPointRange<Double>) {
+        if (values.size > MAX_COACH_DAYS) add("$field: at most $MAX_COACH_DAYS days")
+        values.forEachIndexed { i, day ->
+            date("$field[$i].date", day.date)
+            range("$field[$i].value", day.value, allowed)
+        }
+    }
 
     private fun MutableList<String>.text(field: String, value: String, max: Int) {
         val length = value.trim().length

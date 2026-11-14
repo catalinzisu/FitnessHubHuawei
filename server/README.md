@@ -2,7 +2,7 @@
 
 The backend of Fitness Hub: a [Ktor](https://ktor.io) 3 server (Netty) with an H2 database.
 It runs on your computer, not on the phone. The app works without it; the server adds an
-account-based copy of training days and workouts, weekly stats and, later, the AI coach.
+account-based copy of training days and workouts, weekly stats and the AI coach (Gemini).
 
 ## Run it
 
@@ -13,6 +13,16 @@ id as `project_id` in `app/google-services.json`:
 ```properties
 firebase.projectId=your-project-id
 ```
+
+For the AI coach, copy `.env.example` (project root) to `.env` and put your Gemini API key in it
+(create one in Google AI Studio). `.env` is ignored by git; never commit it:
+
+```properties
+GEMINI_API_KEY=your-key
+```
+
+Without a key the server still runs; only `/api/coach/analyze` answers 502.
+The server logs `AI coach: Gemini model gemini-3.5-flash-lite` when it found the key (it never logs the key).
 
 Then:
 
@@ -45,6 +55,10 @@ Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080 -State Listen).OwningProc
 | `FIREBASE_PROJECT_ID` | from `local.properties` (`firebase.projectId`) when started with `run` | Firebase project whose sign-in tokens are accepted; the server won't start without it |
 | `PORT` | `8080` | Port to listen on |
 | `DB_URL` | `jdbc:h2:file:./db/fitnesshub` | H2 database; the default file is `server/db/fitnesshub.mv.db` |
+| `GEMINI_API_KEY` | from `.env` when started with `run` | Key for the Gemini API (AI coach); optional |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model for the coach |
+
+A variable already set in the shell wins over `.env` and `local.properties`.
 
 The database file is ignored by git. Delete the `server/db/` folder to start again with an empty database.
 Tables are created automatically on start-up.
@@ -108,6 +122,7 @@ Anything else (no token, expired, another project, forged, garbage) answers `401
 | POST | `/api/workouts` | Upload a finished workout; the same `clientId` again returns the stored one | 201 new, 200 existing |
 | DELETE | `/api/workouts/{id}` | Delete it | 204 |
 | GET | `/api/stats/weekly?weeks=4&tz=Europe/Bucharest` | Per week: workouts vs goal, volume per muscle, new records | 200 |
+| POST | `/api/coach/analyze` | AI coach: runs the plateau detector on the anonymous summary, then Gemini explains it (nothing stored or logged) | 200, 502 if the AI fails |
 
 Try it with curl. A token for a test account comes from Firebase's sign-in REST API; the web API key
 is `current_key` in `app/google-services.json` (it identifies the project, it is not a password, but it
@@ -143,7 +158,7 @@ Every error has the same shape; `error` is a fixed code the app can check:
 | 404 | `not_found` | No such route, or no such item **for this user** (other users' ids look missing too) |
 | 405 | `method_not_allowed` | Method the route doesn't have |
 | 415 | `unsupported_media_type` | Body that isn't JSON |
-| 502 | `upstream_failed` | The AI service failed (phase D) |
+| 502 | `upstream_failed` | The AI service failed: no key, quota used up (429), blocked or empty answer |
 | 500 | `internal` | A bug; the details only go to the server log |
 
 ## Tests
@@ -156,12 +171,18 @@ The tests start the real server module in memory (`testApplication`) with a fres
 so they need no running server and never touch `server/db/`. CI runs them on every push.
 Sign-in is tested with real JWTs signed by a key pair made for the tests (`TestTokens.kt`): the server
 trusts that key instead of Google's, so the whole token check runs without network or a Firebase account.
+The AI coach is tested with a fake AI and with made-up Gemini answers (MockEngine), so tests never call Google.
+`GeminiLiveTest` asks the real Gemini one question, but only when the key is set (it is skipped otherwise):
+
+```bash
+set -a; . ./.env; set +a; ./gradlew :server:test --tests '*GeminiLiveTest*' -i
+```
 
 ## Code
 
 ```
 server/src/main/kotlin/ro/fitnesshub/server/
-  Application.kt      main(): reads FIREBASE_PROJECT_ID/PORT/DB_URL, starts Netty; module() installs everything
+  Application.kt      main(): reads FIREBASE_PROJECT_ID/PORT/DB_URL/GEMINI_*, starts Netty; module() installs everything
   Plugins.kt          JSON, request validation, call logging, errors → JSON (StatusPages)
   Routing.kt          /health and the /api routes
   Auth.kt             Firebase ID token check (auth-jwt) and the caller's user id
@@ -170,4 +191,6 @@ server/src/main/kotlin/ro/fitnesshub/server/
   routes/             one file per resource: read request → call repository → respond
   db/                 Exposed tables, AppDatabase (transactions on Dispatchers.IO), repositories (SQL)
   stats/WeeklyStats.kt  weekly numbers and personal records (pure functions)
+  coach/              AI coach: CoachAi (interface), GeminiCoach (Gemini REST client), CoachPrompt (rules + message)
+                      (the plateau detector itself is in :shared, ro.fitnesshub.coach.PlateauDetector)
 ```

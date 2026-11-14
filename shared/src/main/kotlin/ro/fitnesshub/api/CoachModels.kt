@@ -116,3 +116,21 @@ data class CoachFindings(
     /** What wasn't available, e.g. "sleep", so the coach doesn't guess about it. */
     val dataMissing: List<String> = emptyList(),
 )
+
+// ---- POST /api/coach/analyze ----
+
+/** What the app sends: the user's question and the summary shown on the "What will be sent" screen. */
+@Serializable
+data class CoachRequest(
+    /** E.g. "Why is my bench stuck?"; at most 300 characters. */
+    val question: String,
+    val summary: TrainingSummary,
+)
+
+/** The server's answer: the detector's facts and the AI's explanation of them. */
+@Serializable
+data class CoachResponse(
+    /** Plain text written by the AI from [findings]; may be wrong, and is not medical advice. */
+    val answer: String,
+    val findings: CoachFindings,
+)

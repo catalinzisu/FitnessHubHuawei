@@ -9,14 +9,18 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import ro.fitnesshub.server.coach.CoachAi
 import ro.fitnesshub.server.db.AppDatabase
 
 /** A fresh in-memory database for one test. */
 fun testDatabase(): AppDatabase = AppDatabase.inMemory("test-${System.nanoTime()}")
 
-/** Starts the real server module (fresh database, test token keys) and runs [block] against it. */
-fun apiTest(block: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
-    application { module(testDatabase(), TestTokens.config) }
+/**
+ * Starts the real server module (fresh database, test token keys) and runs [block] against it.
+ * [coachAi] replaces Gemini, so no test calls Google.
+ */
+fun apiTest(coachAi: CoachAi = CoachAi.NotConfigured, block: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
+    application { module(testDatabase(), TestTokens.config, coachAi) }
     block()
 }
 

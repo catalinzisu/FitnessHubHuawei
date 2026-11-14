@@ -12,9 +12,22 @@ application {
     mainClass.set("ro.fitnesshub.server.ApplicationKt")
 }
 
-// `run` passes the Firebase project id from local.properties (firebase.projectId=...) unless the
-// FIREBASE_PROJECT_ID environment variable is already set. local.properties is not in git.
+// `run` fills in the server's environment variables (see Application.kt) from two files that are
+// not in git, unless the variable is already set in the shell:
+//  - .env in the project root, for secrets: lines like GEMINI_API_KEY=... (see .env.example);
+//  - local.properties, for firebase.projectId → FIREBASE_PROJECT_ID (shared with the app's build).
 tasks.named<JavaExec>("run") {
+    val dotEnv = rootProject.file(".env")
+    if (dotEnv.exists()) {
+        dotEnv.readLines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
+            .forEach { line ->
+                val name = line.substringBefore("=").trim()
+                val value = line.substringAfter("=").trim().removeSurrounding("\"")
+                if (System.getenv(name) == null && value.isNotEmpty()) environment(name, value)
+            }
+    }
     val localProperties = rootProject.file("local.properties")
     if (System.getenv("FIREBASE_PROJECT_ID") == null && localProperties.exists()) {
         val properties = Properties().apply { localProperties.inputStream().use { load(it) } }
@@ -37,8 +50,12 @@ dependencies {
     implementation(libs.exposed.jdbc)
     implementation(libs.h2) // the database itself: a single file, no install needed
     implementation(libs.logback.classic)
+    // Calls the Gemini API for the AI coach (same HTTP client as the app).
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.content.negotiation)
 
     testImplementation(libs.ktor.server.test.host)
-    testImplementation(libs.ktor.client.content.negotiation) // test client sends/reads JSON
+    testImplementation(libs.ktor.client.mock) // made-up Gemini answers for GeminiCoachTest
     testImplementation(libs.kotlin.test.junit)
 }

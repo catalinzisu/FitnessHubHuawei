@@ -31,6 +31,7 @@ class AllRoutesTest {
         HttpMethod.Post to "/api/workouts",
         HttpMethod.Delete to "/api/workouts/1",
         HttpMethod.Get to "/api/stats/weekly",
+        HttpMethod.Post to "/api/coach/analyze",
     )
 
     @Test

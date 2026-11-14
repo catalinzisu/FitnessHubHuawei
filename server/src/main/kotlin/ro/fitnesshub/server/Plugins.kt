@@ -19,6 +19,7 @@ import io.ktor.server.request.path
 import io.ktor.server.response.respond
 import kotlinx.serialization.json.Json
 import org.slf4j.event.Level
+import ro.fitnesshub.api.CoachRequest
 import ro.fitnesshub.api.ErrorResponse
 import ro.fitnesshub.api.ProfileDto
 import ro.fitnesshub.api.TemplateRequest
@@ -46,6 +47,7 @@ fun Application.configureValidation() {
         validate<ProfileDto> { toResult(Validation.profile(it)) }
         validate<TemplateRequest> { toResult(Validation.template(it)) }
         validate<WorkoutRequest> { toResult(Validation.workout(it)) }
+        validate<CoachRequest> { toResult(Validation.coach(it)) }
     }
 }
 

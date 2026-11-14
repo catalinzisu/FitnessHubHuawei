@@ -49,7 +49,7 @@ Legendă: **C1–C9** = criteriile din barem.
 
 - [x] D1. Detector de platou (Kotlin pur, testat)
 - [x] D2. Rezumat anonim + ecran „Ce se trimite” (preview)
-- [ ] D3. `POST /api/coach/analyze` pe server: detector + Gemini, cheia din variabilă de mediu
+- [x] D3. `POST /api/coach/analyze` pe server: detector + Gemini, cheia din variabilă de mediu
 - [ ] D4. Ecran Coach: întrebări rapide, răspuns, fallback offline (doar concluziile detectorului)
 - [ ] D5. Opt-in + avertisment „generat de AI, nu e sfat medical”
 
