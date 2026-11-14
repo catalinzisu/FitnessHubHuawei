@@ -24,11 +24,13 @@ import java.time.Instant
 /**
  * Everything the gym screens need. Sessions live in the local Room database; Health Connect is
  * only used to add the watch's heart rate / calories and to save finished sessions there.
+ * [onLocalChange] is called after a change the server should get (it asks for a server sync).
  */
 class GymRepository(
     private val dao: GymDao,
     private val context: Context,
     private val health: HealthConnectSource,
+    private val onLocalChange: () -> Unit = {},
 ) {
     val exercises: Flow<List<ExerciseEntity>> = dao.observeExercises()
     val templates: Flow<List<TemplateSummary>> = dao.observeTemplates()
@@ -61,10 +63,14 @@ class GymRepository(
     suspend fun saveTemplate(template: WorkoutTemplateEntity, exercises: List<TemplateExerciseEntity>): Long {
         val id = dao.saveTemplate(template, exercises)
         AppLog.i(TAG, "Saved training day #$id with ${exercises.size} exercises")
+        onLocalChange()
         return id
     }
 
-    suspend fun deleteTemplate(id: Long) = dao.deleteTemplate(id)
+    suspend fun deleteTemplate(id: Long) {
+        dao.deleteTemplate(id)
+        onLocalChange()
+    }
 
     // ---- Sessions ----
 
@@ -133,6 +139,7 @@ class GymRepository(
         val kept = dao.finishSession(id, System.currentTimeMillis())
         AppLog.i(TAG, if (kept) "Finished workout #$id" else "Workout #$id had no sets, deleted")
         if (!kept) return
+        onLocalChange()
         val session = dao.getSession(id) ?: return
         exportToHealthConnect(session)
         attachWatchStats(session)
@@ -211,6 +218,7 @@ class GymRepository(
         dao.deleteSession(id)
         AppLog.i(TAG, "Discarded workout #$id")
         if (wasFinished) {
+            onLocalChange()
             healthCall("delete workout #$id") {
                 if (health.isAvailable() && health.canWriteWorkouts()) health.deleteGymSession(id)
             }

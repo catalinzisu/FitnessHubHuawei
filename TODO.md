@@ -42,7 +42,7 @@ Legendă: **C1–C9** = criteriile din barem.
 - [x] C4. Serverul verifică token-ul Firebase (JWT) cu `auth-jwt`; fiecare user vede doar datele lui (a înlocuit header-ul temporar `X-User-Id` din B3)
 - [x] C5. Ktor Client + kotlinx.serialization, bearer token, `Dispatchers.IO`, erori tipizate
 - [x] C6. URL-ul serverului din `local.properties` → `BuildConfig` (nimic hardcodat)
-- [ ] C7. Sincronizare zile de antrenament + antrenamente (WorkManager, constrângere de rețea, retry)
+- [x] C7. Sincronizare zile de antrenament + antrenamente (WorkManager, constrângere de rețea, retry)
 - [ ] C8. Banner „server indisponibil / offline”; aplicația merge complet și fără server
 
 ## Faza D – AI coach prin server (1–7 dec) – C6, C8, C9

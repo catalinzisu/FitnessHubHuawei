@@ -7,6 +7,9 @@ import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ro.fitnesshub.data.GymRepository
 import ro.fitnesshub.data.HealthRepository
@@ -17,6 +20,8 @@ import ro.fitnesshub.data.db.AppDatabase
 import ro.fitnesshub.data.health.HealthConnectSource
 import ro.fitnesshub.data.health.SeedDataWriter
 import ro.fitnesshub.sync.HealthSync
+import ro.fitnesshub.sync.ServerSync
+import ro.fitnesshub.sync.ServerSyncWorker
 import ro.fitnesshub.sync.SyncWorker
 import ro.fitnesshub.util.AppLog
 import ro.fitnesshub.util.Haptics
@@ -40,6 +45,15 @@ class FitnessHubApp : Application() {
             },
         )
         SyncWorker.schedule(this)
+        ServerSyncWorker.schedulePeriodic(this)
+        appScope.launch {
+            // Sync with the server when the app starts signed in, and right after every sign-in.
+            container.authRepository.currentUser
+                .map { it?.uid }
+                .distinctUntilChanged()
+                .filterNotNull()
+                .collect { ServerSyncWorker.syncSoon(this@FitnessHubApp) }
+        }
         appScope.launch {
             try {
                 container.gymRepository.ensureExerciseLibrary()
@@ -59,7 +73,9 @@ class AppContainer(context: Context) {
     val healthRepository: HealthRepository by lazy {
         HealthRepository(healthConnect, database.dailySummaryDao())
     }
-    val gymRepository: GymRepository by lazy { GymRepository(database.gymDao(), appContext, healthConnect) }
+    val gymRepository: GymRepository by lazy {
+        GymRepository(database.gymDao(), appContext, healthConnect, onLocalChange = { ServerSyncWorker.syncSoon(appContext) })
+    }
     val healthSync: HealthSync by lazy { HealthSync(healthRepository, gymRepository) }
     val seedDataWriter: SeedDataWriter by lazy { SeedDataWriter(appContext) }
     val haptics: Haptics by lazy { Haptics(appContext) }
@@ -77,6 +93,9 @@ class AppContainer(context: Context) {
 
     /** Our Ktor server; the address comes from local.properties through BuildConfig. */
     val fitnessApi: FitnessApi by lazy { FitnessApi(BuildConfig.SERVER_URL, authRepository) }
+
+    /** Training days and workouts ↔ the server; run by ServerSyncWorker. */
+    val serverSync: ServerSync by lazy { ServerSync(fitnessApi, database.gymDao(), authRepository, appContext) }
 
     /** Decides the first screen when the app starts (see SignInChoice.startsAtSignIn). */
     fun startsAtSignIn(): Boolean = SignInChoice.startsAtSignIn(

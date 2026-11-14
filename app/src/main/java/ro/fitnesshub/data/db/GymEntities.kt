@@ -1,5 +1,6 @@
 package ro.fitnesshub.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -29,7 +30,18 @@ data class WorkoutTemplateEntity(
     /** Comma-separated java.time.DayOfWeek names, e.g. "MONDAY,THURSDAY". */
     val weekdays: String,
     val notes: String? = null,
-)
+    // ---- Server sync (see sync/ServerSync.kt) ----
+    /** The template's id on our server; null until it was uploaded. */
+    val serverId: Long? = null,
+    /** The server's `updatedAt` when we last downloaded or uploaded it; tells us if it changed since. */
+    val serverUpdatedAt: Long? = null,
+    /** Counts edits made on this phone (+1 on every save). */
+    @ColumnInfo(defaultValue = "1") val editVersion: Int = 1,
+    /** The edit the server has. editVersion > syncedVersion means "changed here, upload it". */
+    @ColumnInfo(defaultValue = "0") val syncedVersion: Int = 0,
+) {
+    val needsUpload: Boolean get() = editVersion > syncedVersion
+}
 
 @Entity(
     tableName = "template_exercise",
@@ -85,6 +97,14 @@ data class WorkoutSessionEntity(
     val avgHr: Long? = null,
     val maxHr: Long? = null,
     val kcal: Double? = null,
+    // ---- Server sync (see sync/ServerSync.kt) ----
+    /** The workout's id on our server; null until it was uploaded. */
+    val serverId: Long? = null,
+    /**
+     * Random positive number that names this workout on every device (sent as `clientId`).
+     * The local [id] can't be used: two phones both have a workout #5.
+     */
+    @ColumnInfo(defaultValue = "0") val syncId: Long = 0,
 )
 
 /** The exercises of one session, copied from the template when it starts, plus any added on the fly. */
@@ -148,6 +168,18 @@ data class SetEntryEntity(
     val completedAt: Long,
 )
 
+/**
+ * Something deleted on this phone that the server still has. Kept until the server confirms the
+ * delete, so it works offline too. [kind] is [KIND_TEMPLATE] or [KIND_WORKOUT].
+ */
+@Entity(tableName = "pending_deletion", primaryKeys = ["kind", "serverId"])
+data class PendingDeletionEntity(val kind: String, val serverId: Long) {
+    companion object {
+        const val KIND_TEMPLATE = "template"
+        const val KIND_WORKOUT = "workout"
+    }
+}
+
 // ---- Query results ----
 
 data class TemplateSummary(
@@ -158,6 +190,18 @@ data class TemplateSummary(
 data class TemplateExerciseRow(
     @Embedded val item: TemplateExerciseEntity,
     val exerciseName: String,
+    val primaryMuscle: String,
+)
+
+/** One set of a finished workout, with what the server needs to know about its exercise. */
+data class SetWithExercise(
+    val exerciseName: String,
+    val primaryMuscle: String,
+    val setNumber: Int,
+    val weightKg: Double,
+    val reps: Int,
+    val rpe: Double?,
+    val isWarmup: Boolean,
 )
 
 data class SessionExerciseRow(

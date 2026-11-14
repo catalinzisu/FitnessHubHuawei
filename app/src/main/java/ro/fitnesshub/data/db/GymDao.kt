@@ -5,8 +5,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlin.random.Random
 
 @Dao
 abstract class GymDao {
@@ -24,6 +24,9 @@ abstract class GymDao {
 
     @Query("SELECT * FROM exercise WHERE id = :id")
     abstract suspend fun getExercise(id: Long): ExerciseEntity?
+
+    @Query("SELECT * FROM exercise WHERE name = :name")
+    abstract suspend fun getExerciseByName(name: String): ExerciseEntity?
 
     /** Returns the new id, or -1 if an exercise with the same name exists. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -47,7 +50,7 @@ abstract class GymDao {
 
     @Query(
         """
-        SELECT te.*, e.name AS exerciseName
+        SELECT te.*, e.name AS exerciseName, e.primaryMuscle AS primaryMuscle
         FROM template_exercise te
         JOIN exercise e ON e.id = te.exerciseId
         WHERE te.templateId = :templateId
@@ -59,8 +62,9 @@ abstract class GymDao {
     @Insert
     protected abstract suspend fun insertTemplate(template: WorkoutTemplateEntity): Long
 
-    @Update
-    protected abstract suspend fun updateTemplate(template: WorkoutTemplateEntity)
+    /** An edit on this phone: the sync columns stay, and editVersion + 1 marks it for upload. */
+    @Query("UPDATE workout_template SET name = :name, weekdays = :weekdays, notes = :notes, editVersion = editVersion + 1 WHERE id = :id")
+    protected abstract suspend fun updateTemplateFields(id: Long, name: String, weekdays: String, notes: String?)
 
     @Query("DELETE FROM template_exercise WHERE templateId = :templateId")
     protected abstract suspend fun clearTemplateExercises(templateId: Long)
@@ -69,15 +73,30 @@ abstract class GymDao {
     protected abstract suspend fun insertTemplateExercises(items: List<TemplateExerciseEntity>)
 
     @Query("DELETE FROM workout_template WHERE id = :id")
-    abstract suspend fun deleteTemplate(id: Long)
+    protected abstract suspend fun deleteTemplateRow(id: Long)
 
-    /** Creates or updates a template and replaces its exercise list. Returns the template id. */
+    /** Deletes a template; if the server has it, remembers to delete it there too. */
+    @Transaction
+    open suspend fun deleteTemplate(id: Long) {
+        getTemplate(id)?.serverId?.let { insertPendingDeletion(PendingDeletionEntity(PendingDeletionEntity.KIND_TEMPLATE, it)) }
+        deleteTemplateRow(id)
+    }
+
+    /** Creates or updates a template from the editor and replaces its exercise list. Returns the template id. */
     @Transaction
     open suspend fun saveTemplate(template: WorkoutTemplateEntity, exercises: List<TemplateExerciseEntity>): Long {
-        val id = if (template.id == 0L) insertTemplate(template) else template.id.also { updateTemplate(template) }
-        clearTemplateExercises(id)
-        insertTemplateExercises(exercises.mapIndexed { index, item -> item.copy(templateId = id, position = index) })
+        val id = if (template.id == 0L) {
+            insertTemplate(template.copy(editVersion = 1, syncedVersion = 0))
+        } else {
+            template.id.also { updateTemplateFields(it, template.name, template.weekdays, template.notes) }
+        }
+        replaceTemplateExercises(id, exercises)
         return id
+    }
+
+    private suspend fun replaceTemplateExercises(templateId: Long, exercises: List<TemplateExerciseEntity>) {
+        clearTemplateExercises(templateId)
+        insertTemplateExercises(exercises.mapIndexed { index, item -> item.copy(templateId = templateId, position = index) })
     }
 
     // ---- Sessions ----
@@ -114,7 +133,9 @@ abstract class GymDao {
     /** Starts a session and copies the template's exercises into it. Returns the session id. */
     @Transaction
     open suspend fun startSession(templateId: Long?, startedAt: Long): Long {
-        val sessionId = insertSession(WorkoutSessionEntity(templateId = templateId, startedAt = startedAt))
+        val sessionId = insertSession(
+            WorkoutSessionEntity(templateId = templateId, startedAt = startedAt, syncId = Random.nextLong(1, Long.MAX_VALUE)),
+        )
         if (templateId != null) {
             insertSessionExercises(
                 getTemplateExercises(templateId).map { row ->
@@ -164,7 +185,14 @@ abstract class GymDao {
     }
 
     @Query("DELETE FROM workout_session WHERE id = :id")
-    abstract suspend fun deleteSession(id: Long)
+    protected abstract suspend fun deleteSessionRow(id: Long)
+
+    /** Deletes a session; if the server has it, remembers to delete it there too. */
+    @Transaction
+    open suspend fun deleteSession(id: Long) {
+        getSession(id)?.serverId?.let { insertPendingDeletion(PendingDeletionEntity(PendingDeletionEntity.KIND_WORKOUT, it)) }
+        deleteSessionRow(id)
+    }
 
     @Query("SELECT * FROM workout_session WHERE id = :id")
     abstract suspend fun getSession(id: Long): WorkoutSessionEntity?
@@ -277,4 +305,124 @@ abstract class GymDao {
         """,
     )
     abstract suspend fun exerciseHistory(exerciseId: Long, excludeSessionId: Long): List<ExerciseHistorySet>
+
+    // ---- Server sync (only ServerSync uses these) ----
+
+    @Query("SELECT * FROM workout_template")
+    abstract suspend fun allTemplates(): List<WorkoutTemplateEntity>
+
+    @Query("SELECT * FROM workout_template WHERE editVersion > syncedVersion")
+    abstract suspend fun templatesToUpload(): List<WorkoutTemplateEntity>
+
+    /**
+     * The server now has edit number [version]. Edits made during the upload have a higher
+     * number, so they stay marked for the next sync.
+     */
+    @Query("UPDATE workout_template SET serverId = :serverId, serverUpdatedAt = :serverUpdatedAt, syncedVersion = :version WHERE id = :id")
+    abstract suspend fun markTemplateUploaded(id: Long, serverId: Long, serverUpdatedAt: Long, version: Int)
+
+    /** A template made on another device. Returns its local id. */
+    @Transaction
+    open suspend fun insertTemplateFromServer(template: WorkoutTemplateEntity, exercises: List<TemplateExerciseEntity>): Long {
+        val id = insertTemplate(template)
+        replaceTemplateExercises(id, exercises)
+        return id
+    }
+
+    // "AND editVersion = syncedVersion": never overwrite or delete an edit not uploaded yet,
+    // even one saved a moment ago while the sync was running. Returns the number of rows changed.
+    @Query(
+        """
+        UPDATE workout_template SET name = :name, weekdays = :weekdays, serverUpdatedAt = :serverUpdatedAt
+        WHERE id = :id AND editVersion = syncedVersion
+        """,
+    )
+    protected abstract suspend fun overwriteTemplateIfUnchanged(id: Long, name: String, weekdays: String, serverUpdatedAt: Long): Int
+
+    /** Changed on another device: take the server's version, unless it was also changed here. */
+    @Transaction
+    open suspend fun updateTemplateFromServer(
+        id: Long,
+        name: String,
+        weekdays: String,
+        serverUpdatedAt: Long,
+        exercises: List<TemplateExerciseEntity>,
+    ) {
+        if (overwriteTemplateIfUnchanged(id, name, weekdays, serverUpdatedAt) > 0) replaceTemplateExercises(id, exercises)
+    }
+
+    /** Deleted on another device: remove it here (unless edited here since) without queueing a delete for the server. */
+    @Query("DELETE FROM workout_template WHERE id = :id AND editVersion = syncedVersion")
+    abstract suspend fun deleteTemplateFromServer(id: Long)
+
+    /** Finished workouts the server doesn't have yet. */
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL AND serverId IS NULL ORDER BY startedAt")
+    abstract suspend fun sessionsToUpload(): List<WorkoutSessionEntity>
+
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL")
+    abstract suspend fun finishedSessions(): List<WorkoutSessionEntity>
+
+    @Query("UPDATE workout_session SET serverId = :serverId WHERE id = :id")
+    abstract suspend fun markSessionUploaded(id: Long, serverId: Long)
+
+    @Query(
+        """
+        SELECT e.name AS exerciseName, e.primaryMuscle, se.setNumber, se.weightKg, se.reps, se.rpe, se.isWarmup
+        FROM set_entry se
+        JOIN exercise e ON e.id = se.exerciseId
+        LEFT JOIN session_exercise sx ON sx.sessionId = se.sessionId AND sx.exerciseId = se.exerciseId
+        WHERE se.sessionId = :sessionId
+        ORDER BY sx.position, se.setNumber
+        """,
+    )
+    abstract suspend fun setsWithExercise(sessionId: Long): List<SetWithExercise>
+
+    @Insert
+    protected abstract suspend fun insertSets(sets: List<SetEntryEntity>)
+
+    /** Adds a finished workout that came from the server, with its exercises and sets. */
+    @Transaction
+    open suspend fun insertSessionFromServer(
+        session: WorkoutSessionEntity,
+        exercises: List<SessionExerciseEntity>,
+        sets: List<SetEntryEntity>,
+    ): Long {
+        val id = insertSession(session)
+        insertSessionExercises(exercises.map { it.copy(sessionId = id) })
+        insertSets(sets.map { it.copy(sessionId = id) })
+        return id
+    }
+
+    /** Deleted on another device: remove it here without queueing a delete for the server. */
+    @Query("DELETE FROM workout_session WHERE id = :id")
+    abstract suspend fun deleteSessionFromServer(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    protected abstract suspend fun insertPendingDeletion(deletion: PendingDeletionEntity)
+
+    @Query("SELECT * FROM pending_deletion")
+    abstract suspend fun pendingDeletions(): List<PendingDeletionEntity>
+
+    @Query("DELETE FROM pending_deletion WHERE kind = :kind AND serverId = :serverId")
+    abstract suspend fun removePendingDeletion(kind: String, serverId: Long)
+
+    @Query("UPDATE workout_template SET serverId = NULL, serverUpdatedAt = NULL, editVersion = editVersion + 1, syncedVersion = 0")
+    protected abstract suspend fun forgetTemplateServerIds()
+
+    @Query("UPDATE workout_session SET serverId = NULL")
+    protected abstract suspend fun forgetSessionServerIds()
+
+    @Query("DELETE FROM pending_deletion")
+    protected abstract suspend fun clearPendingDeletions()
+
+    /**
+     * A different account signed in: the server ids belong to the old account. Forget them, so
+     * everything on this phone is uploaded to the new account as new.
+     */
+    @Transaction
+    open suspend fun forgetServerIds() {
+        forgetTemplateServerIds()
+        forgetSessionServerIds()
+        clearPendingDeletions()
+    }
 }
