@@ -205,7 +205,43 @@
 
     <!-- Placeholders -->
     <!-- AI coach -->
-    <string name="coach_intro_title">Why am I not progressing?</string>
+    <string name="coach_quick_lift">Why is my %1$s stuck?</string>
+    <string name="coach_quick_stuck">Which of my lifts are stuck, and why?</string>
+    <string name="coach_quick_next_week">What should I change next week?</string>
+    <string name="coach_quick_recovery">Is my recovery holding me back?</string>
+    <string name="coach_question_label">Ask your own question</string>
+    <string name="coach_question_required">Type a question first.</string>
+    <string name="coach_send">Ask</string>
+    <string name="coach_asking">Asking the coach…</string>
+    <string name="coach_you_asked">You asked: %1$s</string>
+    <string name="coach_show_facts">What the answer is based on</string>
+    <string name="coach_hide_facts">Hide the facts</string>
+    <!-- No AI answer: why, then the findings from the phone -->
+    <string name="coach_offline_not_signed_in">Sign in (Settings) to get an AI explanation. Here is what the app found on this phone:</string>
+    <string name="coach_offline_no_server">This build has no server, so there is no AI explanation. Here is what the app found on this phone:</string>
+    <string name="coach_offline_unreachable">Can\'t reach the server right now. Here is what the app found on this phone:</string>
+    <string name="coach_offline_ai_unavailable">The AI isn\'t available right now (try again later). Here is what the app found on this phone:</string>
+    <string name="coach_offline_other">Couldn\'t get an AI explanation. Here is what the app found on this phone:</string>
+    <!-- Findings -->
+    <string name="coach_lift_plateau">%1$s: stuck</string>
+    <string name="coach_lift_regressing">%1$s: going backwards</string>
+    <!-- %1$s two weeks before, %2$s now, %3$s change -->
+    <string name="coach_lift_e1rm">Best estimated 1RM: %1$s kg before → %2$s kg in the last 2 weeks (%3$s)</string>
+    <!-- %1$s muscle, %2$s days/week, %3$s sets/week, %4$s rep range -->
+    <string name="coach_lift_training">%1$s: trained %2$s× a week, %3$s working sets a week, reps %4$s</string>
+    <string name="coach_no_cause">None of the simple signals stands out; a deload week or a new variation can help.</string>
+    <string name="coach_cause_low_frequency">You train this muscle less than about twice a week.</string>
+    <string name="coach_cause_low_volume">Fewer than 6 working sets a week for this muscle.</string>
+    <string name="coach_cause_high_volume">More than 25 working sets a week: maybe more than you can recover from.</string>
+    <string name="coach_cause_same_reps">Always the same rep range for 8 weeks.</string>
+    <string name="coach_cause_short_sleep">Short sleep: under 7 hours on average or on most nights.</string>
+    <string name="coach_cause_resting_hr">Resting heart rate is up compared to the month before (fatigue, stress or illness).</string>
+    <string name="coach_none_stuck">No stuck lifts: everything you trained in both of the last two 2-week periods went up.</string>
+    <string name="coach_not_enough_data">Not enough to compare yet: the coach compares your best sets of the last 2 weeks with the 2 weeks before.</string>
+    <string name="coach_progressing">Going up: %1$s</string>
+    <string name="coach_sleep">Sleep, last 4 weeks: %1$s h on average, %2$d nights under 7 h.</string>
+    <string name="coach_resting_hr">Resting heart rate: %1$s bpm compared to the 4 weeks before.</string>
+    <string name="coach_missing">No data for: %1$s.</string>
     <string name="coach_intro_body">The coach looks at your last 8 weeks: which lifts are stuck, and simple signals that could explain it (how often you train a muscle, weekly sets, rep range, sleep, resting heart rate). Before anything is sent, you can see exactly what would leave the phone.</string>
     <string name="coach_preview_title">What will be sent</string>
     <string name="coach_preview_intro">When you ask the coach, the app sends this summary to our server, which runs the plateau check and asks Gemini (Google\'s AI) to explain it. Nothing else about you leaves the phone.</string>

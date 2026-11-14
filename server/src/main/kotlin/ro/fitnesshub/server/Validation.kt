@@ -1,5 +1,6 @@
 package ro.fitnesshub.server
 
+import ro.fitnesshub.api.COACH_MAX_QUESTION
 import ro.fitnesshub.api.CoachRequest
 import ro.fitnesshub.api.DailyValue
 import ro.fitnesshub.api.ProfileDto
@@ -73,7 +74,6 @@ object Validation {
         }
     }
 
-    const val MAX_QUESTION = 300
     const val MAX_COACH_LIFTS = 100
     const val MAX_COACH_SETS = 5_000
     const val MAX_COACH_DAYS = 120
@@ -85,7 +85,7 @@ object Validation {
      * Lists at most [MAX_COACH_PROBLEMS] problems: a broken summary could otherwise give thousands.
      */
     fun coach(r: CoachRequest): List<String> = buildList {
-        text("question", r.question, MAX_QUESTION)
+        text("question", r.question, COACH_MAX_QUESTION)
         val s = r.summary
         date("summary.today", s.today)
         if (s.lifts.size > MAX_COACH_LIFTS) add("summary.lifts: at most $MAX_COACH_LIFTS")

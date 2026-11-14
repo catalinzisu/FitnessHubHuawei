@@ -8,6 +8,7 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.parameter
@@ -24,6 +25,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import ro.fitnesshub.api.CoachRequest
+import ro.fitnesshub.api.CoachResponse
 import ro.fitnesshub.api.ErrorResponse
 import ro.fitnesshub.api.HealthResponse
 import ro.fitnesshub.api.ProfileDto
@@ -104,6 +107,16 @@ class FitnessApi(
         call(HttpMethod.Get, "api/stats/weekly") {
             parameter("weeks", weeks)
             parameter("tz", timeZone)
+        }
+
+    /**
+     * The AI coach: the server runs the plateau detector and asks Gemini. A 502 (the AI failed)
+     * arrives as [ApiError.Server]. Gemini can take a while, so this call may wait up to a minute.
+     */
+    suspend fun analyze(request: CoachRequest): ApiResult<CoachResponse> =
+        call(HttpMethod.Post, "api/coach/analyze") {
+            timeout { requestTimeoutMillis = 60_000 }
+            setBody(request)
         }
 
     // ---- One place for tokens, threads and errors ----

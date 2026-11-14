@@ -14,7 +14,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ro.fitnesshub.api.CoachFindings
+import ro.fitnesshub.api.CoachRequest
+import ro.fitnesshub.api.CoachResponse
 import ro.fitnesshub.api.ProfileDto
+import ro.fitnesshub.api.TrainingSummary
 import ro.fitnesshub.api.WorkoutRequest
 import ro.fitnesshub.data.auth.TokenProvider
 import java.io.IOException
@@ -154,5 +158,25 @@ class FitnessApiTest {
         api.workouts(since = 1_000)
 
         assertEquals("1000", requests.single().url.parameters["since"])
+    }
+
+    @Test
+    fun analyze_postsTheQuestion_andReadsTheAnswer() = runBlocking {
+        val api = api { respond("""{"answer":"Train chest twice a week.","findings":{"lifts":[]}}""", HttpStatusCode.OK, json) }
+
+        val result = api.analyze(CoachRequest("Why?", TrainingSummary("2026-11-14", emptyList())))
+
+        assertEquals(ApiResult.Success(CoachResponse("Train chest twice a week.", CoachFindings(emptyList()))), result)
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/api/coach/analyze", request.url.encodedPath)
+    }
+
+    @Test
+    fun analyze_whenTheAiFails_isAServerError() = runBlocking {
+        val api = api {
+            respond("""{"error":"upstream_failed","message":"The AI service is not available right now"}""", HttpStatusCode.BadGateway, json)
+        }
+        assertEquals(ApiResult.Failure(ApiError.Server(502)), api.analyze(CoachRequest("Why?", TrainingSummary("2026-11-14", emptyList()))))
     }
 }

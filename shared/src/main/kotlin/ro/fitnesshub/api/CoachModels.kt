@@ -119,6 +119,9 @@ data class CoachFindings(
 
 // ---- POST /api/coach/analyze ----
 
+/** Longest question the coach accepts; the app's text field and the server's validation both use it. */
+const val COACH_MAX_QUESTION = 300
+
 /** What the app sends: the user's question and the summary shown on the "What will be sent" screen. */
 @Serializable
 data class CoachRequest(

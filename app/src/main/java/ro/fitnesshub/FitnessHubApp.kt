@@ -98,7 +98,7 @@ class AppContainer(context: Context) {
 
     val networkMonitor: NetworkMonitor by lazy { NetworkMonitor(appContext) }
 
-    val coachRepository: CoachRepository by lazy { CoachRepository(database.gymDao(), database.dailySummaryDao()) }
+    val coachRepository: CoachRepository by lazy { CoachRepository(database.gymDao(), database.dailySummaryDao(), fitnessApi) }
 
     /** Training days and workouts ↔ the server; run by ServerSyncWorker. */
     val serverSync: ServerSync by lazy { ServerSync(fitnessApi, database.gymDao(), authRepository, appContext) }
