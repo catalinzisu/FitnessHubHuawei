@@ -42,9 +42,13 @@ class CoachRepository(
         return withContext(Dispatchers.Default) { PlateauDetector.analyze(summary) }
     }
 
-    /** Sends the question with the summary; any failure falls back to the detector on the phone. */
-    suspend fun ask(question: String): CoachResult {
+    /**
+     * Answers [question]. With [useAi] (the user opted in) the question and summary go to the server;
+     * any failure falls back to the detector on the phone. Without it, nothing leaves the phone.
+     */
+    suspend fun ask(question: String, useAi: Boolean): CoachResult {
         val summary = summary()
+        if (!useAi) return withContext(Dispatchers.Default) { CoachResult.local(question, summary, OfflineReason.AiOff) }
         val result = api.analyze(CoachRequest(question, summary))
         return withContext(Dispatchers.Default) { CoachResult.from(question, summary, result) }
     }

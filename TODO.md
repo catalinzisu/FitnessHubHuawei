@@ -51,7 +51,7 @@ Legendă: **C1–C9** = criteriile din barem.
 - [x] D2. Rezumat anonim + ecran „Ce se trimite” (preview)
 - [x] D3. `POST /api/coach/analyze` pe server: detector + Gemini, cheia din variabilă de mediu
 - [x] D4. Ecran Coach: întrebări rapide, răspuns, fallback offline (doar concluziile detectorului)
-- [ ] D5. Opt-in + avertisment „generat de AI, nu e sfat medical”
+- [x] D5. Opt-in + avertisment „generat de AI, nu e sfat medical”
 
 ## Faza E – Finisare + pregătire susținere (8–14 dec) – C1, C2, C3
 

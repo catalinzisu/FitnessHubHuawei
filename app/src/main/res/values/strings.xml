@@ -203,8 +203,15 @@
     <string name="auth_error_too_many">Too many attempts. Wait a few minutes and try again.</string>
     <string name="auth_error_unknown">Something went wrong. Try again.</string>
 
-    <!-- Placeholders -->
     <!-- AI coach -->
+    <string name="coach_optin_title">Turn on AI explanations?</string>
+    <string name="coach_optin_body">Your question and an anonymous summary of your last 8 weeks go to our server, which asks Google\'s Gemini to explain your numbers. Gemini is only for people 18 and over. The answers are written by AI: they can be wrong and are not medical advice.\n\nWhile this is off, nothing is sent: the coach answers with the numbers it finds on this phone. You can change it any time in Settings.</string>
+    <string name="coach_optin_enable">Turn on</string>
+    <string name="coach_ai_disclaimer">Written by AI from your numbers: it can be wrong. Not medical advice; if you have pain or feel unwell, stop and see a doctor.</string>
+    <string name="coach_offline_ai_off">AI explanations are off, so nothing was sent. Here is what the app found on this phone:</string>
+    <string name="settings_coach_ai">AI coach explanations</string>
+    <string name="settings_coach_ai_on">On: questions and an anonymous summary go to our server and Google Gemini. Answers can be wrong; not medical advice.</string>
+    <string name="settings_coach_ai_off">Off: nothing is sent; the coach only uses what it finds on this phone.</string>
     <string name="coach_quick_lift">Why is my %1$s stuck?</string>
     <string name="coach_quick_stuck">Which of my lifts are stuck, and why?</string>
     <string name="coach_quick_next_week">What should I change next week?</string>

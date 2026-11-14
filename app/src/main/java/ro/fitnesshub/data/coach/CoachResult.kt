@@ -25,13 +25,20 @@ sealed interface CoachResult {
          */
         fun from(question: String, summary: TrainingSummary, result: ApiResult<CoachResponse>): CoachResult = when (result) {
             is ApiResult.Success -> Ai(question, result.value.answer, result.value.findings)
-            is ApiResult.Failure -> Offline(question, PlateauDetector.analyze(summary), OfflineReason.of(result.error))
+            is ApiResult.Failure -> local(question, summary, OfflineReason.of(result.error))
         }
+
+        /** No server call at all (AI explanations are off): the detector's findings on this phone. */
+        fun local(question: String, summary: TrainingSummary, reason: OfflineReason): CoachResult =
+            Offline(question, PlateauDetector.analyze(summary), reason)
     }
 }
 
 /** Why there is no AI answer, in terms the screen can explain. */
 enum class OfflineReason {
+    /** The user hasn't turned on AI explanations, so nothing was sent. */
+    AiOff,
+
     /** Not signed in: the server only answers signed-in users. */
     NotSignedIn,
 

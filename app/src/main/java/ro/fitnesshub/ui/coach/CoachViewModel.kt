@@ -15,6 +15,7 @@ import ro.fitnesshub.FitnessHubApp
 import ro.fitnesshub.R
 import ro.fitnesshub.api.COACH_MAX_QUESTION
 import ro.fitnesshub.api.LiftStatus
+import ro.fitnesshub.data.coach.CoachConsent
 import ro.fitnesshub.data.coach.CoachRepository
 import ro.fitnesshub.data.coach.CoachResult
 
@@ -28,15 +29,24 @@ data class CoachUiState(
     val result: CoachResult? = null,
     /** The first stuck lift the phone's own detector found, for the "Why is my … stuck?" chip. */
     val stuckLift: String? = null,
+    /** The user turned on AI explanations (opt-in); off → the opt-in card is shown and nothing is sent. */
+    val aiEnabled: Boolean = false,
 )
 
 /** The Coach tab. One question at a time; the answer stays on screen across rotation (ViewModel). */
-class CoachViewModel(private val repository: CoachRepository) : ViewModel() {
+class CoachViewModel(
+    private val repository: CoachRepository,
+    private val consent: CoachConsent,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(CoachUiState())
     val state: StateFlow<CoachUiState> = _state.asStateFlow()
 
     init {
+        // Follows the switch here and in Settings.
+        viewModelScope.launch {
+            consent.enabled.collect { enabled -> _state.update { it.copy(aiEnabled = enabled) } }
+        }
         // Offline and fast: only to offer a quick question about the user's own stuck lift.
         viewModelScope.launch {
             val findings = repository.localFindings()
@@ -62,16 +72,19 @@ class CoachViewModel(private val repository: CoachRepository) : ViewModel() {
         if (_state.value.asking) return
         _state.update { it.copy(asking = true, questionError = null) }
         viewModelScope.launch {
-            val result = repository.ask(text)
+            val result = repository.ask(text, useAi = consent.enabled.value)
             _state.update { it.copy(asking = false, result = result, question = "") }
         }
     }
+
+    /** The opt-in card's "Turn on" button. */
+    fun enableAi() = consent.setEnabled(true)
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as FitnessHubApp
-                CoachViewModel(app.container.coachRepository)
+                CoachViewModel(app.container.coachRepository, app.container.coachConsent)
             }
         }
     }

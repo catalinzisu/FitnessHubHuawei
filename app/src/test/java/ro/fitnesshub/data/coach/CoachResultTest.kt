@@ -43,6 +43,13 @@ class CoachResultTest {
     }
 
     @Test
+    fun aiOff_answersOnThePhone() {
+        val result = CoachResult.local("Why?", summary, OfflineReason.AiOff)
+        assertEquals(OfflineReason.AiOff, (result as CoachResult.Offline).reason)
+        assertEquals(LiftStatus.Plateau, result.findings.lifts.single().status)
+    }
+
+    @Test
     fun reasons_explainWhatWentWrong() {
         assertEquals(OfflineReason.NotSignedIn, OfflineReason.of(ApiError.NotSignedIn))
         assertEquals(OfflineReason.NoServer, OfflineReason.of(ApiError.NotConfigured))

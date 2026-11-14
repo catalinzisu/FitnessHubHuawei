@@ -51,6 +51,7 @@ import ro.fitnesshub.R
 import ro.fitnesshub.api.COACH_MAX_QUESTION
 import ro.fitnesshub.data.coach.CoachResult
 import ro.fitnesshub.data.coach.OfflineReason
+import ro.fitnesshub.ui.common.InfoCard
 
 /**
  * The Coach tab: quick questions or your own, then the answer. The AI's answer comes from our server
@@ -87,6 +88,18 @@ fun CoachScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.coach_intro_body), style = MaterialTheme.typography.bodyMedium)
+
+            // Opt-in: until the user agrees, nothing is sent; questions get the phone's own findings.
+            if (!state.aiEnabled) {
+                InfoCard(
+                    title = stringResource(R.string.coach_optin_title),
+                    body = stringResource(R.string.coach_optin_body),
+                    primaryLabel = stringResource(R.string.coach_optin_enable),
+                    onPrimary = viewModel::enableAi,
+                    secondaryLabel = stringResource(R.string.coach_preview_title),
+                    onSecondary = onOpenPreview,
+                )
+            }
 
             // Quick questions. The first one names the user's own stuck lift, when there is one.
             val quick = buildList {
@@ -147,6 +160,12 @@ private fun ResultView(result: CoachResult) {
                         Text(result.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
                     }
                 }
+                // Under every AI answer.
+                Text(
+                    stringResource(R.string.coach_ai_disclaimer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 // The facts behind the answer, collapsed; open after a rotation too.
                 var showFacts by rememberSaveable(result.question) { mutableStateOf(false) }
                 TextButton(onClick = { showFacts = !showFacts }) {
@@ -173,6 +192,7 @@ private fun ResultView(result: CoachResult) {
 
 @StringRes
 private fun offlineText(reason: OfflineReason): Int = when (reason) {
+    OfflineReason.AiOff -> R.string.coach_offline_ai_off
     OfflineReason.NotSignedIn -> R.string.coach_offline_not_signed_in
     OfflineReason.NoServer -> R.string.coach_offline_no_server
     OfflineReason.Unreachable -> R.string.coach_offline_unreachable

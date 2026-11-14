@@ -16,6 +16,7 @@ import ro.fitnesshub.R
 import ro.fitnesshub.data.HealthRepository
 import ro.fitnesshub.data.auth.AuthRepository
 import ro.fitnesshub.data.auth.SignInChoice
+import ro.fitnesshub.data.coach.CoachConsent
 import ro.fitnesshub.data.health.HealthConnectSource
 import ro.fitnesshub.data.health.HealthPermissions
 import ro.fitnesshub.data.health.SeedDataWriter
@@ -42,6 +43,8 @@ data class SettingsUiState(
     val backgroundSync: OptionalAccess = OptionalAccess.Unknown,
     val workoutExport: OptionalAccess = OptionalAccess.Unknown,
     val account: AccountState = AccountState.SignedOut,
+    /** AI coach explanations turned on (opt-in). */
+    val coachAi: Boolean = false,
     /** One-shot event: just signed out; the app goes back to the sign-in screen. */
     val signedOut: Boolean = false,
 )
@@ -53,6 +56,7 @@ class SettingsViewModel(
     private val auth: AuthRepository,
     private val signInChoice: SignInChoice,
     private val api: FitnessApi,
+    private val coachConsent: CoachConsent,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -70,7 +74,13 @@ class SettingsViewModel(
                 _state.update { it.copy(account = account) }
             }
         }
+        // The same switch as the Coach tab's opt-in card.
+        viewModelScope.launch {
+            coachConsent.enabled.collect { enabled -> _state.update { it.copy(coachAi = enabled) } }
+        }
     }
+
+    fun setCoachAi(enabled: Boolean) = coachConsent.setEnabled(enabled)
 
     fun signOut() {
         auth.signOut()
@@ -176,6 +186,7 @@ class SettingsViewModel(
                     app.container.authRepository,
                     app.container.signInChoice,
                     app.container.fitnessApi,
+                    app.container.coachConsent,
                 )
             }
         }
