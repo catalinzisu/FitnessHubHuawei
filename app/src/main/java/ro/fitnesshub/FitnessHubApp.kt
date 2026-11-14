@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import ro.fitnesshub.data.GymRepository
 import ro.fitnesshub.data.HealthRepository
 import ro.fitnesshub.data.NetworkMonitor
+import ro.fitnesshub.data.coach.CoachRepository
 import ro.fitnesshub.data.auth.AuthRepository
 import ro.fitnesshub.data.auth.SignInChoice
 import ro.fitnesshub.data.remote.FitnessApi
@@ -96,6 +97,8 @@ class AppContainer(context: Context) {
     val fitnessApi: FitnessApi by lazy { FitnessApi(BuildConfig.SERVER_URL, authRepository) }
 
     val networkMonitor: NetworkMonitor by lazy { NetworkMonitor(appContext) }
+
+    val coachRepository: CoachRepository by lazy { CoachRepository(database.gymDao(), database.dailySummaryDao()) }
 
     /** Training days and workouts ↔ the server; run by ServerSyncWorker. */
     val serverSync: ServerSync by lazy { ServerSync(fitnessApi, database.gymDao(), authRepository, appContext) }

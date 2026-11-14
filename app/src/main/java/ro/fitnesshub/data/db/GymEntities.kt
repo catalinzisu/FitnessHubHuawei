@@ -221,6 +221,16 @@ data class ExerciseHistorySet(
     val isWarmup: Boolean,
 )
 
+/** One working set of a finished workout, for the coach's summary. */
+data class CoachSetRow(
+    val exerciseName: String,
+    val primaryMuscle: String,
+    /** The workout's start, epoch millis; only its day is sent. */
+    val startedAt: Long,
+    val weightKg: Double,
+    val reps: Int,
+)
+
 data class SessionSummary(
     val id: Long,
     val startedAt: Long,

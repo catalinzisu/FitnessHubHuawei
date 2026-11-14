@@ -35,6 +35,9 @@ interface DailySummaryDao {
     @Query("SELECT * FROM daily_summary WHERE date BETWEEN :from AND :to ORDER BY date")
     fun observeRange(from: String, to: String): Flow<List<DailySummaryEntity>>
 
+    @Query("SELECT * FROM daily_summary WHERE date BETWEEN :from AND :to ORDER BY date")
+    suspend fun range(from: String, to: String): List<DailySummaryEntity>
+
     @Upsert
     suspend fun upsert(summary: DailySummaryEntity)
 

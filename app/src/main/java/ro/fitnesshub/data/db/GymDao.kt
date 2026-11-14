@@ -306,6 +306,21 @@ abstract class GymDao {
     )
     abstract suspend fun exerciseHistory(exerciseId: Long, excludeSessionId: Long): List<ExerciseHistorySet>
 
+    // ---- AI coach ----
+
+    /** Working sets (no warm-ups) of workouts finished and started since [since], oldest first. */
+    @Query(
+        """
+        SELECT e.name AS exerciseName, e.primaryMuscle, ws.startedAt, se.weightKg, se.reps
+        FROM set_entry se
+        JOIN exercise e ON e.id = se.exerciseId
+        JOIN workout_session ws ON ws.id = se.sessionId
+        WHERE ws.endedAt IS NOT NULL AND ws.startedAt >= :since AND se.isWarmup = 0
+        ORDER BY ws.startedAt, se.setNumber
+        """,
+    )
+    abstract suspend fun coachSets(since: Long): List<CoachSetRow>
+
     // ---- Server sync (only ServerSync uses these) ----
 
     @Query("SELECT * FROM workout_template")

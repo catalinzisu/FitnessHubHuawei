@@ -34,8 +34,9 @@ import ro.fitnesshub.R
 import ro.fitnesshub.ui.auth.LoginScreen
 import ro.fitnesshub.ui.auth.RegisterScreen
 import ro.fitnesshub.ui.auth.ResetPasswordScreen
-import ro.fitnesshub.ui.common.ComingSoonScreen
 import ro.fitnesshub.ui.common.SyncBannerView
+import ro.fitnesshub.ui.coach.CoachPreviewScreen
+import ro.fitnesshub.ui.coach.CoachScreen
 import ro.fitnesshub.ui.dashboard.DashboardScreen
 import ro.fitnesshub.ui.log.LogScreen
 import ro.fitnesshub.ui.privacy.PrivacyPolicyScreen
@@ -153,7 +154,10 @@ fun AppNavHost(startAtSignIn: Boolean) {
             }
 
             navigation<CoachGraph>(startDestination = CoachRoute) {
-                composable<CoachRoute> { ComingSoonScreen(R.string.nav_coach, R.string.coming_soon_coach) }
+                composable<CoachRoute> {
+                    CoachScreen(onOpenPreview = { navController.navigate(CoachPreviewRoute) { launchSingleTop = true } })
+                }
+                composable<CoachPreviewRoute> { entry -> CoachPreviewScreen(onBack = { navController.popBackStackOnce(entry) }) }
             }
 
             navigation<SettingsGraph>(startDestination = SettingsRoute) {

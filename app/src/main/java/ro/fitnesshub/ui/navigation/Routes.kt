@@ -40,6 +40,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable object CoachRoute
 
+/** "What will be sent": the anonymous summary the coach would send. */
+@Serializable object CoachPreviewRoute
+
 // ---- Sign-in screens: their own graph, shown without the bottom bar ----
 
 @Serializable object AuthGraph
