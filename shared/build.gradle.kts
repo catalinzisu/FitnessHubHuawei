@@ -19,4 +19,6 @@ kotlin {
 
 dependencies {
     api(libs.kotlinx.serialization.core)
+
+    testImplementation(libs.kotlin.test.junit) // PlateauDetectorTest
 }
