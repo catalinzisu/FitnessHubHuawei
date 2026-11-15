@@ -8,17 +8,19 @@ import ro.fitnesshub.api.TrainingSummary
 import ro.fitnesshub.coach.PlateauDetector
 import ro.fitnesshub.data.db.DailySummaryDao
 import ro.fitnesshub.data.db.GymDao
+import ro.fitnesshub.data.db.StressDao
 import ro.fitnesshub.data.remote.FitnessApi
 import java.time.Clock
 import java.time.LocalDate
 
 /**
- * The AI coach's data on the phone. Reads Room (workouts, and the daily sleep / resting HR cache)
+ * The AI coach's data on the phone. Reads Room (workouts, the daily sleep / resting HR cache, stress)
  * and asks our server, which asks Gemini. Without the server, the plateau detector runs here.
  */
 class CoachRepository(
     private val gymDao: GymDao,
     private val dailySummaryDao: DailySummaryDao,
+    private val stressDao: StressDao,
     private val api: FitnessApi,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) {
@@ -33,6 +35,7 @@ class CoachRepository(
             zone = zone,
             sets = gymDao.coachSets(since),
             days = dailySummaryDao.range(first.toString(), today.toString()),
+            stress = stressDao.range(first.toString(), today.toString()),
         )
     }
 

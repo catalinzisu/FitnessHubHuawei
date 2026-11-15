@@ -15,7 +15,7 @@ import kotlin.math.roundToLong
 /**
  * Layer 1 of the AI coach (plan section 7): finds the facts with plain rules, no AI.
  * Is a lift stuck? If so, which simple signals could explain it (training frequency, weekly sets,
- * rep range, sleep, resting heart rate)? The AI only explains these facts; it never invents them.
+ * rep range, sleep, resting heart rate, stress)? The AI only explains these facts; it never invents them.
  *
  * Pure function of its input, so it gives the same answer on the phone (offline) and on the server,
  * and it is unit-tested (PlateauDetectorTest). Dates must be ISO days ("2026-11-14").
@@ -39,14 +39,19 @@ object PlateauDetector {
     private const val MIN_NIGHTS = 10 // fewer nights than this: not enough to judge sleep
     private const val MIN_HR_DAYS = 7 // per 4-week window
     private const val HR_RISE_BPM = 3.0
+    private const val MIN_STRESS_DAYS = 10 // per 4-week window
+    private const val HIGH_STRESS = 60.0 // Huawei: 1–29 relaxed, 30–59 normal, 60–79 medium, 80–99 high
+    private const val STRESS_RISE = 10.0
 
     fun analyze(summary: TrainingSummary): CoachFindings {
         val today = LocalDate.parse(summary.today)
         val sleep = sleepStats(summary.sleep, today)
         val restingHrChange = restingHrChange(summary.restingHr, today)
+        val stress = stressStats(summary.stress, today)
         val recoveryCauses = buildList {
             if (sleep != null && (sleep.average < SLEEP_GOAL_HOURS || sleep.shortNights * 2 > sleep.nights)) add(Cause.ShortSleep)
             if (restingHrChange != null && restingHrChange >= HR_RISE_BPM) add(Cause.RestingHrUp)
+            if (stress != null && (stress.average >= HIGH_STRESS || (stress.change ?: 0.0) >= STRESS_RISE)) add(Cause.HighStress)
         }
         val lifts = summary.lifts
             .map { analyzeLift(it, summary.lifts, today, recoveryCauses) }
@@ -56,9 +61,12 @@ object PlateauDetector {
             avgSleepHours = sleep?.average?.round1(),
             nightsUnder7h = sleep?.shortNights,
             restingHrChangeBpm = restingHrChange?.round1(),
+            avgStress = stress?.average?.round1(),
+            stressChange = stress?.change?.round1(),
             dataMissing = buildList {
                 if (sleep == null) add("sleep")
                 if (restingHrChange == null) add("resting heart rate")
+                if (stress == null) add("stress")
             },
         )
     }
@@ -137,6 +145,20 @@ object PlateauDetector {
         val hours = sleep.filter { daysBefore(today, it.date) in 0..27 }.map { it.value }
         if (hours.size < MIN_NIGHTS) return null
         return SleepStats(hours.size, hours.average(), hours.count { it < SLEEP_GOAL_HOURS })
+    }
+
+    private class StressStats(val average: Double, val change: Double?)
+
+    /**
+     * Last 4 weeks' average stress, and how it changed on the 4 weeks before (null if those have too
+     * few days). Null when the last 4 weeks have fewer than [MIN_STRESS_DAYS] days.
+     */
+    private fun stressStats(stress: List<DailyValue>, today: LocalDate): StressStats? {
+        val recent = stress.filter { daysBefore(today, it.date) in 0..27 }.map { it.value }
+        if (recent.size < MIN_STRESS_DAYS) return null
+        val earlier = stress.filter { daysBefore(today, it.date) in 28..55 }.map { it.value }
+        val change = if (earlier.size >= MIN_STRESS_DAYS) recent.average() - earlier.average() else null
+        return StressStats(recent.average(), change)
     }
 
     /** Average of the last 4 weeks minus average of the 4 before; null without enough days in either. */

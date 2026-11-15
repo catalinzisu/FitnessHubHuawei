@@ -31,7 +31,8 @@ class PlateauDetectorTest {
         vararg lifts: LiftHistory,
         sleep: List<DailyValue> = emptyList(),
         restingHr: List<DailyValue> = emptyList(),
-    ) = PlateauDetector.analyze(TrainingSummary(today.toString(), lifts.toList(), sleep, restingHr))
+        stress: List<DailyValue> = emptyList(),
+    ) = PlateauDetector.analyze(TrainingSummary(today.toString(), lifts.toList(), sleep, restingHr, stress))
 
     private fun List<LiftFindings>.of(name: String) = single { it.exercise == name }
 
@@ -175,7 +176,35 @@ class PlateauDetectorTest {
         val findings = analyze(wellTrainedBench(nowKg = 100.0), restingHr = hr)
         assertEquals(5.0, findings.restingHrChangeBpm)
         assertEquals(listOf(Cause.RestingHrUp), findings.lifts.single().causes)
-        assertEquals(listOf("sleep"), findings.dataMissing)
+        assertEquals(listOf("sleep", "stress"), findings.dataMissing)
+    }
+
+    @Test
+    fun highStress_isACause() {
+        val stressed = (0 until 14).map { DailyValue(day(it), 65.0) } // "medium" on Huawei's scale
+        val findings = analyze(wellTrainedBench(nowKg = 100.0), stress = stressed)
+        assertEquals(65.0, findings.avgStress)
+        assertNull(findings.stressChange) // nothing to compare with
+        assertEquals(listOf(Cause.HighStress), findings.lifts.single().causes)
+    }
+
+    @Test
+    fun stressRisingByTenPoints_isACause_evenWhenStillNormal() {
+        val stress = (0 until 14).map { DailyValue(day(it), 45.0) } + (30 until 44).map { DailyValue(day(it), 30.0) }
+        val findings = analyze(wellTrainedBench(nowKg = 100.0), stress = stress)
+        assertEquals(15.0, findings.stressChange)
+        assertEquals(listOf(Cause.HighStress), findings.lifts.single().causes)
+    }
+
+    @Test
+    fun normalSteadyStress_isNoCause_fewDaysAreReportedMissing() {
+        val steady = (0 until 14).map { DailyValue(day(it), 40.0) } + (30 until 44).map { DailyValue(day(it), 38.0) }
+        assertTrue(analyze(wellTrainedBench(nowKg = 100.0), stress = steady).lifts.single().causes.isEmpty())
+
+        val few = analyze(wellTrainedBench(nowKg = 100.0), stress = (0 until 5).map { DailyValue(day(it), 90.0) })
+        assertNull(few.avgStress)
+        assertTrue("stress" in few.dataMissing)
+        assertTrue(few.lifts.single().causes.isEmpty())
     }
 
     // ---- Order ----

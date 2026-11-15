@@ -34,7 +34,9 @@ object CoachPrompt {
         NotEnoughData. muscleDaysPerWeek and muscleSetsPerWeek count every exercise for that muscle over 4 weeks.
         Causes: LowFrequency (< 1.5 days/week), LowVolume (< 6 sets/week), HighVolume (> 25 sets/week),
         SameRepRange (all sets within 3 reps for 8 weeks), ShortSleep (< 7 h average or most nights),
-        RestingHrUp (+3 bpm vs the 4 weeks before).
+        RestingHrUp (+3 bpm vs the 4 weeks before), HighStress (average stress 60+ or up 10+ points).
+        avgStress is the watch's daily stress score (1-29 relaxed, 30-59 normal, 60-79 medium, 80-99 high);
+        stressChange compares the last 4 weeks with the 4 before.
     """.trimIndent()
 
     private val json = Json { encodeDefaults = false }

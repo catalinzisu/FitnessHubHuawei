@@ -22,6 +22,8 @@ data class TrainingSummary(
     val sleep: List<DailyValue> = emptyList(),
     /** Resting heart rate per day, in bpm; empty when unknown. */
     val restingHr: List<DailyValue> = emptyList(),
+    /** Average stress score per day (Huawei's 1–99 scale); empty when the watch doesn't measure it. */
+    val stress: List<DailyValue> = emptyList(),
 )
 
 /** One exercise's history. Only working sets (no warm-ups). */
@@ -78,6 +80,9 @@ enum class Cause {
 
     /** Resting heart rate 3+ bpm above the four weeks before (fatigue, stress or illness). */
     RestingHrUp,
+
+    /** Stress averaging 60+ ("medium" or higher on Huawei's scale), or up 10+ points on the four weeks before. */
+    HighStress,
 }
 
 /** What the detector found for one exercise. Numbers are rounded: the coach doesn't need more. */
@@ -113,6 +118,10 @@ data class CoachFindings(
     val nightsUnder7h: Int? = null,
     /** Resting HR, last 4 weeks minus the 4 before (bpm, 1 decimal); null without enough data. */
     val restingHrChangeBpm: Double? = null,
+    /** Average daily stress score over the last 4 weeks (1 decimal); null without enough data. */
+    val avgStress: Double? = null,
+    /** Stress, last 4 weeks minus the 4 before (points, 1 decimal); null without enough data. */
+    val stressChange: Double? = null,
     /** What wasn't available, e.g. "sleep", so the coach doesn't guess about it. */
     val dataMissing: List<String> = emptyList(),
 )

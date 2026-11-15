@@ -106,6 +106,7 @@ object Validation {
         }
         days("summary.sleep", s.sleep, 0.0..24.0)
         days("summary.restingHr", s.restingHr, 25.0..200.0)
+        days("summary.stress", s.stress, 1.0..99.0)
     }.take(MAX_COACH_PROBLEMS)
 
     // ---- Small helpers that add a message when a rule is broken ----

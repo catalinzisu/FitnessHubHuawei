@@ -8,6 +8,7 @@ import ro.fitnesshub.api.SetSummary
 import ro.fitnesshub.api.TrainingSummary
 import ro.fitnesshub.data.db.CoachSetRow
 import ro.fitnesshub.data.db.DailySummaryEntity
+import ro.fitnesshub.data.db.StressDayEntity
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -18,7 +19,8 @@ import kotlin.math.roundToLong
  * Pure, so it is unit-tested (SummaryBuilderTest).
  *
  * What goes in: for the last [WEEKS] weeks, each exercise's name and muscle, and per training day
- * the weight and reps of its working sets; hours slept per night; resting heart rate per day.
+ * the weight and reps of its working sets; hours slept per night; resting heart rate per day;
+ * average stress score per day (from a HUAWEI Health import).
  * What stays out: name, email, account, exact times (only the day), warm-ups, RPE, notes, steps,
  * calories, raw heart-rate samples, location.
  */
@@ -30,7 +32,13 @@ object SummaryBuilder {
     /** The first day included: 8 weeks = 56 days, today included. */
     fun firstDay(today: LocalDate): LocalDate = today.minusWeeks(WEEKS).plusDays(1)
 
-    fun build(today: LocalDate, zone: ZoneId, sets: List<CoachSetRow>, days: List<DailySummaryEntity>): TrainingSummary {
+    fun build(
+        today: LocalDate,
+        zone: ZoneId,
+        sets: List<CoachSetRow>,
+        days: List<DailySummaryEntity>,
+        stress: List<StressDayEntity> = emptyList(),
+    ): TrainingSummary {
         val first = firstDay(today)
         fun included(date: LocalDate) = !date.isBefore(first) && !date.isAfter(today)
 
@@ -56,6 +64,10 @@ object SummaryBuilder {
                 day.sleepMinutes?.takeIf { it > 0 }?.let { DailyValue(day.date, (it / 6.0).roundToLong() / 10.0) } // hours, 1 decimal
             },
             restingHr = recentDays.mapNotNull { day -> day.restingHr?.let { DailyValue(day.date, it.toDouble()) } },
+            stress = stress
+                .filter { included(LocalDate.parse(it.date)) }
+                .sortedBy { it.date }
+                .map { DailyValue(it.date, it.averageScore.toDouble()) },
         )
     }
 
@@ -66,6 +78,7 @@ object SummaryBuilder {
         val workingSets: Int,
         val sleepNights: Int,
         val restingHrDays: Int,
+        val stressDays: Int = 0,
     ) {
         val isEmpty: Boolean get() = exercises == 0
     }
@@ -76,6 +89,7 @@ object SummaryBuilder {
         workingSets = summary.lifts.sumOf { lift -> lift.sessions.sumOf { it.sets.size } },
         sleepNights = summary.sleep.size,
         restingHrDays = summary.restingHr.size,
+        stressDays = summary.stress.size,
     )
 
     private val prettyJson = Json { prettyPrint = true }

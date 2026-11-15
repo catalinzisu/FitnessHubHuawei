@@ -117,6 +117,13 @@ fun CoachPreviewScreen(
                         pluralStringResource(R.plurals.coach_preview_resting_hr, overview.restingHrDays, overview.restingHrDays)
                     },
                 )
+                Bullet(
+                    if (overview.stressDays == 0) {
+                        stringResource(R.string.coach_preview_no_stress)
+                    } else {
+                        pluralStringResource(R.plurals.coach_preview_stress, overview.stressDays, overview.stressDays)
+                    },
+                )
             }
 
             PreviewCard(stringResource(R.string.coach_preview_excluded_title)) {

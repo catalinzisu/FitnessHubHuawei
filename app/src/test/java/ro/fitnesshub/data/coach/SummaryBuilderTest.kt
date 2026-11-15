@@ -8,6 +8,7 @@ import ro.fitnesshub.api.DailyValue
 import ro.fitnesshub.api.SetSummary
 import ro.fitnesshub.data.db.CoachSetRow
 import ro.fitnesshub.data.db.DailySummaryEntity
+import ro.fitnesshub.data.db.StressDayEntity
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -72,6 +73,22 @@ class SummaryBuilderTest {
         )
         assertEquals(listOf(DailyValue("2026-11-12", 7.1)), summary.sleep) // 425 min = 7.08 h
         assertEquals(listOf(DailyValue("2026-11-12", 58.0)), summary.restingHr)
+    }
+
+    @Test
+    fun stress_lastEightWeeksOnly_inDateOrder() {
+        val summary = SummaryBuilder.build(
+            today, zone,
+            sets = emptyList(),
+            days = emptyList(),
+            stress = listOf(
+                StressDayEntity(today.minusDays(1).toString(), averageScore = 45, readings = 20),
+                StressDayEntity(today.minusDays(3).toString(), averageScore = 38, readings = 31),
+                StressDayEntity(today.minusDays(60).toString(), averageScore = 70, readings = 12), // too old
+            ),
+        )
+        assertEquals(listOf(DailyValue("2026-11-11", 38.0), DailyValue("2026-11-13", 45.0)), summary.stress)
+        assertEquals(2, SummaryBuilder.overview(summary).stressDays)
     }
 
     @Test

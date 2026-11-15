@@ -98,6 +98,17 @@ private fun Recovery(findings: CoachFindings) {
     findings.restingHrChangeBpm?.let {
         Text(stringResource(R.string.coach_resting_hr, String.format(Locale.getDefault(), "%+.1f", it)), style = MaterialTheme.typography.bodyMedium)
     }
+    findings.avgStress?.let { stress ->
+        val change = findings.stressChange
+        Text(
+            if (change == null) {
+                stringResource(R.string.coach_stress, number(stress))
+            } else {
+                stringResource(R.string.coach_stress_change, number(stress), String.format(Locale.getDefault(), "%+.1f", change))
+            },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
     if (findings.dataMissing.isNotEmpty()) {
         Text(
             stringResource(R.string.coach_missing, findings.dataMissing.joinToString()),
@@ -115,6 +126,7 @@ private fun causeText(cause: Cause): Int = when (cause) {
     Cause.SameRepRange -> R.string.coach_cause_same_reps
     Cause.ShortSleep -> R.string.coach_cause_short_sleep
     Cause.RestingHrUp -> R.string.coach_cause_resting_hr
+    Cause.HighStress -> R.string.coach_cause_high_stress
 }
 
 /** "+1.5 %", "−3.0 %"; "?" when unknown. */

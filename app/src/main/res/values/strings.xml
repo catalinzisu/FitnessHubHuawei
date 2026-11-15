@@ -245,12 +245,15 @@
     <string name="coach_cause_high_volume">More than 25 working sets a week: maybe more than you can recover from.</string>
     <string name="coach_cause_same_reps">Always the same rep range for 8 weeks.</string>
     <string name="coach_cause_short_sleep">Short sleep: under 7 hours on average or on most nights.</string>
+    <string name="coach_cause_high_stress">High stress: averaging medium or above on the watch, or clearly up on the month before.</string>
     <string name="coach_cause_resting_hr">Resting heart rate is up compared to the month before (fatigue, stress or illness).</string>
     <string name="coach_none_stuck">No stuck lifts: everything you trained in both of the last two 2-week periods went up.</string>
     <string name="coach_not_enough_data">Not enough to compare yet: the coach compares your best sets of the last 2 weeks with the 2 weeks before.</string>
     <string name="coach_progressing">Going up: %1$s</string>
     <string name="coach_sleep">Sleep, last 4 weeks: %1$s h on average, %2$d nights under 7 h.</string>
     <string name="coach_resting_hr">Resting heart rate: %1$s bpm compared to the 4 weeks before.</string>
+    <string name="coach_stress">Stress, last 4 weeks: %1$s on average (1–29 relaxed, 30–59 normal, 60+ medium or high).</string>
+    <string name="coach_stress_change">Stress, last 4 weeks: %1$s on average, %2$s compared to the 4 weeks before.</string>
     <string name="coach_missing">No data for: %1$s.</string>
     <string name="coach_intro_body">The coach looks at your last 8 weeks: which lifts are stuck, and simple signals that could explain it (how often you train a muscle, weekly sets, rep range, sleep, resting heart rate). Before anything is sent, you can see exactly what would leave the phone.</string>
     <string name="coach_preview_title">What will be sent</string>
@@ -280,6 +283,11 @@
         <item quantity="one">Resting heart rate: %d day.</item>
         <item quantity="other">Resting heart rate: %d days.</item>
     </plurals>
+    <plurals name="coach_preview_stress">
+        <item quantity="one">Stress: average score of %d day.</item>
+        <item quantity="other">Stress: average score of %d days.</item>
+    </plurals>
+    <string name="coach_preview_no_stress">Stress: none (import a HUAWEI Health export in Settings to add it).</string>
     <string name="coach_preview_no_resting_hr">Resting heart rate: none (no data from your watch).</string>
     <string name="coach_preview_excluded_title">Not included</string>
     <string name="coach_preview_excluded_identity">Your name, email and account. Our server knows who is asking (you are signed in), but it doesn\'t pass that on to Gemini.</string>
