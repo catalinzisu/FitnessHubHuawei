@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -64,14 +66,34 @@ fun PrivacyPolicyScreen(
             )
         },
     ) { padding ->
-        Text(
-            stringResource(R.string.privacy_body),
-            style = MaterialTheme.typography.bodyLarge,
+        Column(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-        )
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.privacy_intro), style = MaterialTheme.typography.bodyLarge)
+            for ((title, body) in sections) {
+                Text(
+                    stringResource(title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+                Text(stringResource(body), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
     }
 }
+
+/** The policy's sections in order: (title, text), both string resources. */
+private val sections = listOf(
+    R.string.privacy_reads_title to R.string.privacy_reads_body,
+    R.string.privacy_writes_title to R.string.privacy_writes_body,
+    R.string.privacy_phone_title to R.string.privacy_phone_body,
+    R.string.privacy_account_title to R.string.privacy_account_body,
+    R.string.privacy_server_title to R.string.privacy_server_body,
+    R.string.privacy_coach_title to R.string.privacy_coach_body,
+    R.string.privacy_control_title to R.string.privacy_control_body,
+)

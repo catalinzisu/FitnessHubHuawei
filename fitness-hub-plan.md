@@ -110,7 +110,7 @@ flowchart LR
   GM -- explanation --> S
 ```
 
-> Updated for the grading guide (section 0): the app talks to **our own Ktor server**, which stores the gym data per user and calls Gemini. Firebase is only used for sign-in. Health data from the watch (heart rate, sleep, steps) stays on the phone; only rounded summaries leave it.
+> Updated for the grading guide (section 0): the app talks to **our own Ktor server**, which stores the gym data per user and calls Gemini. Firebase is only used for sign-in. Health data from the watch (heart rate, sleep, steps) stays on the phone; only a workout's average/max heart rate and calories (with the synced workout) and the coach's anonymous summary leave it.
 
 | Pipe | Source | What it gives | Cost |
 |---|---|---|---|
@@ -577,7 +577,7 @@ If time gets tight, the order of importance is: A, B, C (they carry 4 + 1.5 + 1 
 - [ ] Camera permission only when scanning a barcode; nothing unrelated (no location, contacts…).
 
 **Storage**
-- [ ] All health and gym data stays **on the device**. No own backend, no account.
+- [x] ~~All health and gym data stays on the device. No own backend, no account.~~ Changed by the grading guide: with an (optional) account, training days and workouts sync to our Ktor server, including a workout's avg/max heart rate and calories. Other Health Connect data stays on the phone; the coach sends only the anonymous summary. All of it is written down in the in-app privacy policy (TODO E4).
 - [ ] Disable cloud backup of the database: `android:allowBackup="false"` and `dataExtractionRules` excluding the database (Android 12+).
 - [ ] Optional: encrypt the Room database with SQLCipher, key in the Android Keystore.
 - [ ] Optional: fingerprint/PIN app lock with `BiometricPrompt`.

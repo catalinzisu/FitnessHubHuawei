@@ -58,7 +58,7 @@ Legendă: **C1–C9** = criteriile din barem.
 - [x] E1. Layout responsive: landscape, navigation rail pe ecrane late (C1)
 - [x] E2. Stări loading / empty / error pe fiecare ecran cu rețea (C1, C2)
 - [x] E3. Test de crash-uri: rotire pe fiecare ecran, mod avion, date invalide (C2) → listă și rezultate în [docs/crash-test.md](docs/crash-test.md), de rulat din nou înainte de susținere
-- [ ] E4. Politica de confidențialitate actualizată (server, Firebase, Gemini)
+- [x] E4. Politica de confidențialitate actualizată (server, Firebase, Gemini) → Settings → Privacy policy, pe secțiuni (`ui/privacy/PrivacyPolicy.kt`, textele în `strings.xml`)
 - [ ] E5. `docs/defense.md`: criteriu → fișiere, unde e starea / apelurile async / persistența, glosar adnotări
 - [ ] E6. Parcurgem codul împreună, ecran cu ecran (fără asta punctajul e 0!)
 - [ ] E7. Doar dacă rămâne timp: nutriție (Open Food Facts), import export Huawei, biometrie
