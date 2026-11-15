@@ -3,6 +3,7 @@ package ro.fitnesshub.server
 import ro.fitnesshub.api.COACH_MAX_QUESTION
 import ro.fitnesshub.api.CoachRequest
 import ro.fitnesshub.api.DailyValue
+import ro.fitnesshub.api.MAX_WEEKLY_GOAL
 import ro.fitnesshub.api.ProfileDto
 import ro.fitnesshub.api.TemplateRequest
 import ro.fitnesshub.api.WorkoutRequest
@@ -31,7 +32,7 @@ object Validation {
         p.displayName?.let { text("displayName", it, MAX_NAME) }
         p.heightCm?.let { range("heightCm", it, 100..250) }
         p.weightKg?.let { range("weightKg", it, 30.0..300.0) }
-        p.weeklyGoal?.let { range("weeklyGoal", it, 1..14) }
+        p.weeklyGoal?.let { range("weeklyGoal", it, 1..MAX_WEEKLY_GOAL) }
     }
 
     fun template(t: TemplateRequest): List<String> = buildList {

@@ -54,16 +54,20 @@ import ro.fitnesshub.ui.privacy.PrivacyPolicyScreen
 import ro.fitnesshub.ui.settings.SettingsScreen
 import ro.fitnesshub.ui.workout.ActiveWorkoutScreen
 import ro.fitnesshub.ui.workout.ExerciseLibraryScreen
+import ro.fitnesshub.ui.stats.WeeklyStatsScreen
 import ro.fitnesshub.ui.workout.ExerciseProgressScreen
 import ro.fitnesshub.ui.workout.TemplateEditorScreen
 import ro.fitnesshub.ui.workout.WorkoutHomeScreen
 
-/** The bottom tabs. [graph] is the nested navigation graph that holds all screens of the tab. */
-private enum class TopDestination(val graph: Any, @param:StringRes val label: Int, val icon: ImageVector) {
-    Today(TodayGraph, R.string.nav_today, Icons.Filled.Home),
-    Workout(WorkoutGraph, R.string.nav_workout, Icons.AutoMirrored.Filled.List),
-    Coach(CoachGraph, R.string.nav_coach, Icons.Filled.Face),
-    Settings(SettingsGraph, R.string.nav_settings, Icons.Filled.Settings),
+/**
+ * The bottom tabs. [graph] is the nested navigation graph that holds all screens of the tab;
+ * [start] is its first screen.
+ */
+private enum class TopDestination(val graph: Any, val start: Any, @param:StringRes val label: Int, val icon: ImageVector) {
+    Today(TodayGraph, TodayRoute, R.string.nav_today, Icons.Filled.Home),
+    Workout(WorkoutGraph, WorkoutHomeRoute, R.string.nav_workout, Icons.AutoMirrored.Filled.List),
+    Coach(CoachGraph, CoachRoute, R.string.nav_coach, Icons.Filled.Face),
+    Settings(SettingsGraph, SettingsRoute, R.string.nav_settings, Icons.Filled.Settings),
 }
 
 /** Key used to hand a picked exercise back to the screen that opened the picker. */
@@ -99,7 +103,7 @@ fun AppNavHost(startAtSignIn: Boolean) {
                         TopDestination.entries.forEach { tab ->
                             NavigationBarItem(
                                 selected = isSelected(tab),
-                                onClick = { navController.navigateToTab(tab) },
+                                onClick = { navController.onTabClick(tab, isSelected(tab)) },
                                 icon = { Icon(tab.icon, contentDescription = null) },
                                 label = { Text(stringResource(tab.label)) },
                             )
@@ -128,7 +132,7 @@ fun AppNavHost(startAtSignIn: Boolean) {
                     TopDestination.entries.forEach { tab ->
                         NavigationRailItem(
                             selected = isSelected(tab),
-                            onClick = { navController.navigateToTab(tab) },
+                            onClick = { navController.onTabClick(tab, isSelected(tab)) },
                             icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(stringResource(tab.label)) },
                         )
@@ -158,6 +162,15 @@ private fun AppNavGraph(navController: NavHostController, startAtSignIn: Boolean
                     onOpenSession = { navController.navigateOrReturn(SessionRoute(it)) },
                     onEditTemplate = { navController.navigate(TemplateEditorRoute(it)) { launchSingleTop = true } },
                     onOpenLibrary = { navController.navigate(ExerciseLibraryRoute(pick = false)) { launchSingleTop = true } },
+                    onOpenStats = { navController.navigate(WeeklyStatsRoute) { launchSingleTop = true } },
+                )
+            }
+
+            composable<WeeklyStatsRoute> { entry ->
+                WeeklyStatsScreen(
+                    onBack = { navController.popBackStackOnce(entry) },
+                    // Same as from Settings: after signing in, the sign-in screens close and this screen reloads.
+                    onSignIn = { navController.navigate(LoginRoute(firstScreen = false)) { launchSingleTop = true } },
                 )
             }
 
@@ -247,6 +260,18 @@ private fun AppNavGraph(navController: NavHostController, startAtSignIn: Boolean
                 ResetPasswordScreen(onBack = { navController.popBackStackOnce(entry) })
             }
         }
+    }
+}
+
+/**
+ * A tab was tapped. Tapping the tab you are already in goes back to its first screen (the usual
+ * Android behaviour); any other tab is opened with [navigateToTab].
+ */
+private fun NavController.onTabClick(tab: TopDestination, alreadySelected: Boolean) {
+    if (alreadySelected) {
+        popBackStack(tab.start, inclusive = false)
+    } else {
+        navigateToTab(tab)
     }
 }
 

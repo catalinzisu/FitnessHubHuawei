@@ -73,6 +73,47 @@
         <item quantity="other">%d working sets</item>
     </plurals>
 
+    <!-- Weekly stats (calculated by the server) -->
+    <string name="stats_open">Stats</string>
+    <string name="stats_title">Weekly stats</string>
+    <string name="stats_source">Calculated by our server from your synced workouts.</string>
+    <string name="stats_this_week">This week</string>
+    <string name="stats_week_of">Week of %1$s</string>
+    <plurals name="stats_goal_progress">
+        <item quantity="one">%1$d of %2$d workout</item>
+        <item quantity="other">%1$d of %2$d workouts</item>
+    </plurals>
+    <plurals name="stats_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <string name="stats_no_goal">No weekly goal yet.</string>
+    <string name="stats_goal_set">Set a weekly goal</string>
+    <string name="stats_goal_change">Change goal</string>
+    <string name="stats_goal_met">Goal met</string>
+    <string name="stats_goal_missed">Goal missed</string>
+    <string name="stats_volume">%1$s kg lifted in working sets</string>
+    <plurals name="stats_muscle">
+        <item quantity="one">%1$s: %2$d set, %3$s kg</item>
+        <item quantity="other">%1$s: %2$d sets, %3$s kg</item>
+    </plurals>
+    <string name="stats_records">New records</string>
+    <string name="stats_record">%1$s: %2$s (est. 1RM %3$s kg)</string>
+    <string name="stats_empty_week">No workouts.</string>
+    <plurals name="stats_empty">
+        <item quantity="one">No workouts this week yet. Finished workouts show up here once they sync.</item>
+        <item quantity="other">No workouts in the last %d weeks. Finished workouts show up here once they sync.</item>
+    </plurals>
+    <string name="stats_sign_in_title">Sign in to see weekly stats</string>
+    <string name="stats_sign_in_body">Weekly stats are calculated by our server from the workouts you sync. Everything else works without an account.</string>
+    <string name="stats_sign_in">Sign in</string>
+    <string name="stats_error_title">Couldn\'t load weekly stats</string>
+    <string name="stats_goal_title">Weekly goal</string>
+    <string name="stats_goal_label">Workouts per week</string>
+    <string name="stats_goal_hint">From 1 to %1$d. Leave it empty for no goal.</string>
+    <string name="stats_goal_invalid">Enter a number from 1 to %1$d.</string>
+    <string name="stats_goal_saved">Weekly goal saved.</string>
+
     <!-- Exercise library -->
     <string name="exercises_title">Exercises</string>
     <string name="exercises_pick_title">Add an exercise</string>

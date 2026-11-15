@@ -64,6 +64,15 @@ Legendă: **C1–C9** = criteriile din barem.
 - [ ] E7. Doar dacă rămâne timp: nutriție (Open Food Facts), import export Huawei, biometrie
   - [x] Import export HUAWEI Health (făcut mai devreme, 15 nov): Setări → „Import HUAWEI Health export” scrie istoricul în Health Connect; stresul în tabela proprie
 
+## Faza G – Ce mai lipsea după recitirea baremului (15 nov)
+
+Am recitit `proiect-final.pdf` criteriu cu criteriu și am comparat cu codul.
+
+- [x] G1. Lint fără erori: locale citit cu `LocalLocale`, snackbar-uri cu `LocalResources` (C1, C2)
+- [x] G2. Ecran „Weekly stats” (Workout → Stats, `ui/stats/`) care folosește logica serverului: `GET /api/stats/weekly` → antrenamente pe săptămână față de obiectiv, volum pe mușchi, PR-uri; stări loading / empty / error / offline / nelogat (C6 „le deservesc către aplicația mobilă”, C8, C1)
+- [x] G3. Obiectiv săptămânal salvat pe server: `GET` + `PUT /api/profile` din ecranul de la G2, cu validare (1–14) (C6 PUT, C8, C2)
+- [x] G4. Tab-ul apăsat din nou te duce la primul lui ecran (acum rămâi pe ecranul din interior) (C4)
+
 ## Buffer (15–21 dec)
 
 - [ ] F1. Verificare din nou a versiunilor (mvnrepository) și actualizare

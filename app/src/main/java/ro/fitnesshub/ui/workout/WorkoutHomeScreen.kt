@@ -50,6 +50,7 @@ fun WorkoutHomeScreen(
     onOpenSession: (Long) -> Unit,
     onEditTemplate: (Long) -> Unit,
     onOpenLibrary: () -> Unit,
+    onOpenStats: () -> Unit,
     viewModel: WorkoutHomeViewModel = viewModel(factory = WorkoutHomeViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -69,6 +70,7 @@ fun WorkoutHomeScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_workout)) },
                 actions = {
+                    TextButton(onClick = onOpenStats) { Text(stringResource(R.string.stats_open)) }
                     TextButton(onClick = onOpenLibrary) { Text(stringResource(R.string.workout_exercise_library)) }
                 },
             )

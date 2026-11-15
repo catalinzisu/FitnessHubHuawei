@@ -17,9 +17,12 @@ data class ProfileDto(
     val displayName: String? = null,
     val heightCm: Int? = null,
     val weightKg: Double? = null,
-    /** Workouts per week the user aims for. */
+    /** Workouts per week the user aims for: 1 to [MAX_WEEKLY_GOAL]. */
     val weeklyGoal: Int? = null,
 )
+
+/** The highest weekly goal: two workouts a day. The app and the server check the same limit. */
+const val MAX_WEEKLY_GOAL = 14
 
 // ---- Training days (templates) ----
 

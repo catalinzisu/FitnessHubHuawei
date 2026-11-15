@@ -36,6 +36,9 @@ import kotlinx.serialization.Serializable
 /** Progress charts and records of one exercise. */
 @Serializable data class ExerciseProgressRoute(val exerciseId: Long)
 
+/** Weekly stats calculated by the server, and the weekly goal. */
+@Serializable object WeeklyStatsRoute
+
 // ---- Coach tab ----
 
 @Serializable object CoachRoute
