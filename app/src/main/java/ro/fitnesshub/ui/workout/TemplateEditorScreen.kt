@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,7 +49,6 @@ import ro.fitnesshub.R
 import ro.fitnesshub.gym.WorkoutFormat
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -119,7 +119,7 @@ fun TemplateEditorScreen(
                             FilterChip(
                                 selected = day in state.weekdays,
                                 onClick = { viewModel.toggleWeekday(day) },
-                                label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                                label = { Text(day.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale)) },
                             )
                         }
                     }

@@ -50,7 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,7 +82,7 @@ fun ActiveWorkoutScreen(
     viewModel: ActiveWorkoutViewModel = viewModel(factory = ActiveWorkoutViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     var confirm by rememberSaveable { mutableStateOf<ConfirmAction?>(null) }
     val session = state.session
@@ -99,7 +99,7 @@ fun ActiveWorkoutScreen(
     }
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(context.getString(message.text, *message.args.toTypedArray()))
+        snackbarHostState.showSnackbar(resources.getString(message.text, *message.args.toTypedArray()))
         viewModel.messageShown()
     }
 

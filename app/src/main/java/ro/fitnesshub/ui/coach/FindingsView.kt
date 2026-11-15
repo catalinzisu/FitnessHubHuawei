@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,8 @@ import java.util.Locale
 fun FindingsView(findings: CoachFindings, modifier: Modifier = Modifier) {
     val stuck = findings.lifts.filter { it.status == LiftStatus.Plateau || it.status == LiftStatus.Regressing }
     val progressing = findings.lifts.filter { it.status == LiftStatus.Progressing }
+    // The app's current language; Compose redraws this view if the user changes it.
+    val locale = LocalLocale.current.platformLocale
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
@@ -35,7 +38,7 @@ fun FindingsView(findings: CoachFindings, modifier: Modifier = Modifier) {
         }
         if (progressing.isNotEmpty()) {
             Text(
-                stringResource(R.string.coach_progressing, progressing.joinToString { "${it.exercise} (${percent(it.changePercent)})" }),
+                stringResource(R.string.coach_progressing, progressing.joinToString { "${it.exercise} (${percent(it.changePercent, locale)})" }),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -45,6 +48,7 @@ fun FindingsView(findings: CoachFindings, modifier: Modifier = Modifier) {
 
 @Composable
 private fun StuckLift(lift: LiftFindings) {
+    val locale = LocalLocale.current.platformLocale
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             stringResource(
@@ -63,7 +67,7 @@ private fun StuckLift(lift: LiftFindings) {
                     R.string.coach_lift_e1rm,
                     WorkoutFormat.formatWeight(before),
                     WorkoutFormat.formatWeight(now),
-                    percent(lift.changePercent),
+                    percent(lift.changePercent, locale),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -72,8 +76,8 @@ private fun StuckLift(lift: LiftFindings) {
             stringResource(
                 R.string.coach_lift_training,
                 lift.muscle.replaceFirstChar { it.uppercase() },
-                number(lift.muscleDaysPerWeek),
-                number(lift.muscleSetsPerWeek),
+                number(lift.muscleDaysPerWeek, locale),
+                number(lift.muscleSetsPerWeek, locale),
                 lift.repRange ?: "–",
             ),
             style = MaterialTheme.typography.bodyMedium,
@@ -88,23 +92,24 @@ private fun StuckLift(lift: LiftFindings) {
 
 @Composable
 private fun Recovery(findings: CoachFindings) {
+    val locale = LocalLocale.current.platformLocale
     val sleep = findings.avgSleepHours
     if (sleep != null) {
         Text(
-            stringResource(R.string.coach_sleep, number(sleep), findings.nightsUnder7h ?: 0),
+            stringResource(R.string.coach_sleep, number(sleep, locale), findings.nightsUnder7h ?: 0),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
     findings.restingHrChangeBpm?.let {
-        Text(stringResource(R.string.coach_resting_hr, String.format(Locale.getDefault(), "%+.1f", it)), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.coach_resting_hr, signed(it, locale)), style = MaterialTheme.typography.bodyMedium)
     }
     findings.avgStress?.let { stress ->
         val change = findings.stressChange
         Text(
             if (change == null) {
-                stringResource(R.string.coach_stress, number(stress))
+                stringResource(R.string.coach_stress, number(stress, locale))
             } else {
-                stringResource(R.string.coach_stress_change, number(stress), String.format(Locale.getDefault(), "%+.1f", change))
+                stringResource(R.string.coach_stress_change, number(stress, locale), signed(change, locale))
             },
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -130,9 +135,12 @@ private fun causeText(cause: Cause): Int = when (cause) {
 }
 
 /** "+1.5 %", "−3.0 %"; "?" when unknown. */
-private fun percent(value: Double?): String =
-    value?.let { String.format(Locale.getDefault(), "%+.1f %%", it) } ?: "?"
+private fun percent(value: Double?, locale: Locale): String =
+    value?.let { String.format(locale, "%+.1f %%", it) } ?: "?"
+
+/** "+3.5", "−1.0": a change, always with its sign. */
+private fun signed(value: Double, locale: Locale): String = String.format(locale, "%+.1f", value)
 
 /** 1.5, 2 (no ".0"). */
-private fun number(value: Double): String =
-    if (value % 1.0 == 0.0) value.toLong().toString() else String.format(Locale.getDefault(), "%.1f", value)
+private fun number(value: Double, locale: Locale): String =
+    if (value % 1.0 == 0.0) value.toLong().toString() else String.format(locale, "%.1f", value)
