@@ -49,7 +49,10 @@ object PlateauDetector {
         val restingHrChange = restingHrChange(summary.restingHr, today)
         val stress = stressStats(summary.stress, today)
         val recoveryCauses = buildList {
-            if (sleep != null && (sleep.average < SLEEP_GOAL_HOURS || sleep.shortNights * 2 > sleep.nights)) add(Cause.ShortSleep)
+            // The rounded average, the number the user sees: 6.96 h shows as 7.0 h and must not count as short.
+            if (sleep != null && (sleep.average.round1() < SLEEP_GOAL_HOURS || sleep.shortNights * 2 > sleep.nights)) {
+                add(Cause.ShortSleep)
+            }
             if (restingHrChange != null && restingHrChange >= HR_RISE_BPM) add(Cause.RestingHrUp)
             if (stress != null && (stress.average >= HIGH_STRESS || (stress.change ?: 0.0) >= STRESS_RISE)) add(Cause.HighStress)
         }

@@ -163,6 +163,15 @@ class PlateauDetectorTest {
     }
 
     @Test
+    fun sleepThatRoundsToSevenHours_isNotShort() {
+        // 13 nights of 7 h and one of 6.5 h: 6.96 h on average, shown as 7.0 h, and only 1 short night.
+        val nights = (0 until 13).map { DailyValue(day(it), 7.0) } + DailyValue(day(13), 6.5)
+        val findings = analyze(wellTrainedBench(nowKg = 100.0), sleep = nights)
+        assertEquals(7.0, findings.avgSleepHours)
+        assertTrue(findings.lifts.single().causes.isEmpty())
+    }
+
+    @Test
     fun fewNightsOfSleep_isReportedMissing_notJudged() {
         val findings = analyze(wellTrainedBench(nowKg = 100.0), sleep = (0 until 5).map { DailyValue(day(it), 5.0) })
         assertNull(findings.avgSleepHours)
