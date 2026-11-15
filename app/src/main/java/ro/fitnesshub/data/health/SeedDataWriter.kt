@@ -11,6 +11,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
@@ -28,7 +29,9 @@ import kotlin.reflect.KClass
  * a slightly higher resting heart rate, which the AI coach can pick up later.
  *
  * Health Connect only lets an app delete records it wrote itself, so [clear] never
- * touches the watch data that Gadgetbridge wrote.
+ * touches the watch data that Gadgetbridge wrote. The app also writes the history from a
+ * HUAWEI Health import (client ids "huawei-…"), so [clear] deletes only records without a
+ * client id: the fake ones from here.
  */
 class SeedDataWriter(private val context: Context) {
 
@@ -49,8 +52,29 @@ class SeedDataWriter(private val context: Context) {
     suspend fun clear() {
         val now = Instant.now()
         val range = TimeRangeFilter.between(now.minus(Duration.ofDays(CLEAR_WINDOW_DAYS)), now.plus(Duration.ofDays(1)))
-        RECORD_TYPES.forEach { client.deleteRecords(it, range) }
-        AppLog.i(TAG, "Deleted test records of ${RECORD_TYPES.size} types")
+        var deleted = 0
+        RECORD_TYPES.forEach { type ->
+            val ids = seededIds(type, range)
+            ids.chunked(CHUNK_SIZE).forEach { client.deleteRecords(type, recordIdsList = it, clientRecordIdsList = emptyList()) }
+            deleted += ids.size
+        }
+        AppLog.i(TAG, "Deleted $deleted test records")
+    }
+
+    /** Ids of this app's records of [type] that have no client id, i.e. the ones [seed] wrote. */
+    private suspend fun seededIds(type: KClass<out Record>, range: TimeRangeFilter): List<String> {
+        @Suppress("UNCHECKED_CAST")
+        val recordType = type as KClass<Record>
+        val ids = mutableListOf<String>()
+        var pageToken: String? = null
+        do {
+            val page = client.readRecords(ReadRecordsRequest(recordType, range, pageToken = pageToken))
+            page.records
+                .filter { it.metadata.dataOrigin.packageName == context.packageName && it.metadata.clientRecordId == null }
+                .mapTo(ids) { it.metadata.id }
+            pageToken = page.pageToken
+        } while (pageToken != null)
+        return ids
     }
 
     companion object {

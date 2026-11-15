@@ -1,5 +1,6 @@
 package ro.fitnesshub.ui.settings
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -20,6 +21,8 @@ import ro.fitnesshub.data.coach.CoachConsent
 import ro.fitnesshub.data.health.HealthConnectSource
 import ro.fitnesshub.data.health.HealthPermissions
 import ro.fitnesshub.data.health.SeedDataWriter
+import ro.fitnesshub.data.huawei.HuaweiImportState
+import ro.fitnesshub.data.huawei.HuaweiImporter
 import ro.fitnesshub.data.remote.ApiError
 import ro.fitnesshub.data.remote.ApiResult
 import ro.fitnesshub.data.remote.FitnessApi
@@ -45,6 +48,8 @@ data class SettingsUiState(
     val account: AccountState = AccountState.SignedOut,
     /** AI coach explanations turned on (opt-in). */
     val coachAi: Boolean = false,
+    /** Progress or result of the HUAWEI Health import. */
+    val huaweiImport: HuaweiImportState = HuaweiImportState.Idle,
     /** One-shot event: just signed out; the app goes back to the sign-in screen. */
     val signedOut: Boolean = false,
 )
@@ -57,6 +62,7 @@ class SettingsViewModel(
     private val signInChoice: SignInChoice,
     private val api: FitnessApi,
     private val coachConsent: CoachConsent,
+    private val huaweiImporter: HuaweiImporter,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -74,6 +80,9 @@ class SettingsViewModel(
                 _state.update { it.copy(account = account) }
             }
         }
+        viewModelScope.launch {
+            huaweiImporter.state.collect { import -> _state.update { it.copy(huaweiImport = import) } }
+        }
         // The same switch as the Coach tab's opt-in card.
         viewModelScope.launch {
             coachConsent.enabled.collect { enabled -> _state.update { it.copy(coachAi = enabled) } }
@@ -81,6 +90,26 @@ class SettingsViewModel(
     }
 
     fun setCoachAi(enabled: Boolean) = coachConsent.setEnabled(enabled)
+
+    /** What tapping "Import HUAWEI Health export" has to do first. */
+    enum class ImportStart { PickFolder, AskPermissions, NoHealthConnect }
+
+    suspend fun importStart(): ImportStart = when {
+        !healthConnect.isAvailable() -> ImportStart.NoHealthConnect
+        huaweiImporter.hasPermissions() -> ImportStart.PickFolder
+        else -> ImportStart.AskPermissions
+    }
+
+    /** The user picked the export folder: the import runs on its own, the row shows its progress. */
+    fun importFrom(folder: Uri) = huaweiImporter.start(folder)
+
+    fun importNotPossible(start: ImportStart) = _state.update {
+        it.copy(
+            message = UiMessage(
+                if (start == ImportStart.NoHealthConnect) R.string.import_no_health_connect else R.string.import_permissions_denied,
+            ),
+        )
+    }
 
     fun signOut() {
         auth.signOut()
@@ -187,6 +216,7 @@ class SettingsViewModel(
                     app.container.signInChoice,
                     app.container.fitnessApi,
                     app.container.coachConsent,
+                    app.container.huaweiImporter,
                 )
             }
         }

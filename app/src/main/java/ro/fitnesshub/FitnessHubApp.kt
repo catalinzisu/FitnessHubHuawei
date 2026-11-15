@@ -22,6 +22,7 @@ import ro.fitnesshub.data.remote.FitnessApi
 import ro.fitnesshub.data.db.AppDatabase
 import ro.fitnesshub.data.health.HealthConnectSource
 import ro.fitnesshub.data.health.SeedDataWriter
+import ro.fitnesshub.data.huawei.HuaweiImporter
 import ro.fitnesshub.sync.HealthSync
 import ro.fitnesshub.sync.ServerSync
 import ro.fitnesshub.sync.ServerSyncWorker
@@ -81,6 +82,7 @@ class AppContainer(context: Context) {
     }
     val healthSync: HealthSync by lazy { HealthSync(healthRepository, gymRepository) }
     val seedDataWriter: SeedDataWriter by lazy { SeedDataWriter(appContext) }
+    val huaweiImporter: HuaweiImporter by lazy { HuaweiImporter(appContext, healthRepository, database.stressDao()) }
     val haptics: Haptics by lazy { Haptics(appContext) }
 
     /**

@@ -62,6 +62,7 @@ Legendă: **C1–C9** = criteriile din barem.
 - [ ] E5. `docs/defense.md`: criteriu → fișiere, unde e starea / apelurile async / persistența, glosar adnotări
 - [ ] E6. Parcurgem codul împreună, ecran cu ecran (fără asta punctajul e 0!)
 - [ ] E7. Doar dacă rămâne timp: nutriție (Open Food Facts), import export Huawei, biometrie
+  - [x] Import export HUAWEI Health (făcut mai devreme, 15 nov): Setări → „Import HUAWEI Health export” scrie istoricul în Health Connect; stresul în tabela proprie
 
 ## Buffer (15–21 dec)
 

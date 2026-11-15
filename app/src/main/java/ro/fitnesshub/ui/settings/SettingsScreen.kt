@@ -1,6 +1,7 @@
 package ro.fitnesshub.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,9 +40,12 @@ import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import ro.fitnesshub.BuildConfig
 import ro.fitnesshub.R
 import ro.fitnesshub.data.health.HealthPermissions
+import ro.fitnesshub.data.huawei.HuaweiImportState
+import ro.fitnesshub.data.huawei.HuaweiImporter
 import ro.fitnesshub.ui.common.HealthConnectIntents
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +65,21 @@ fun SettingsScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract(),
     ) { viewModel.refresh() }
+
+    // HUAWEI Health import: write permissions first (only the first time), then the folder picker.
+    val scope = rememberCoroutineScope()
+    val exportFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder != null) viewModel.importFrom(folder)
+    }
+    val importPermissionLauncher = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract(),
+    ) { granted ->
+        if (granted.containsAll(HuaweiImporter.PERMISSIONS)) {
+            exportFolderPicker.launch(null)
+        } else {
+            viewModel.importNotPossible(SettingsViewModel.ImportStart.AskPermissions)
+        }
+    }
 
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
@@ -153,6 +173,20 @@ fun SettingsScreen(
                 onRequest = { permissionLauncher.launch(setOf(HealthPermissions.WRITE_WORKOUTS)) },
             )
             SettingsRow(
+                title = stringResource(R.string.import_title),
+                description = importText(state.huaweiImport),
+                enabled = state.huaweiImport !is HuaweiImportState.Running,
+                onClick = {
+                    scope.launch {
+                        when (val start = viewModel.importStart()) {
+                            SettingsViewModel.ImportStart.PickFolder -> exportFolderPicker.launch(null)
+                            SettingsViewModel.ImportStart.AskPermissions -> importPermissionLauncher.launch(HuaweiImporter.PERMISSIONS)
+                            SettingsViewModel.ImportStart.NoHealthConnect -> viewModel.importNotPossible(start)
+                        }
+                    }
+                },
+            )
+            SettingsRow(
                 title = stringResource(R.string.settings_privacy),
                 description = stringResource(R.string.settings_privacy_desc),
                 onClick = onOpenPrivacy,
@@ -232,6 +266,31 @@ private fun SettingsRow(
         headlineContent = { Text(title) },
         supportingContent = { Text(description) },
         modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
+    )
+}
+
+/** The import row's second line: what it does, how far it got, or how it ended. */
+@Composable
+private fun importText(state: HuaweiImportState): String = when (state) {
+    HuaweiImportState.Idle -> stringResource(R.string.import_desc)
+    is HuaweiImportState.Running -> {
+        val percent = if (state.total == 0) 0 else state.done * 100 / state.total
+        stringResource(
+            when (state.step) {
+                HuaweiImportState.Step.Reading -> R.string.import_reading
+                HuaweiImportState.Step.Writing -> R.string.import_writing
+                HuaweiImportState.Step.Refreshing -> R.string.import_refreshing
+            },
+            percent,
+        )
+    }
+    is HuaweiImportState.Done -> stringResource(R.string.import_done, state.days, state.nights, state.heartRateReadings)
+    is HuaweiImportState.Failed -> stringResource(
+        when (state.reason) {
+            HuaweiImportState.Reason.NoExportFiles -> R.string.import_no_files
+            HuaweiImportState.Reason.NoPermission -> R.string.import_permissions_denied
+            HuaweiImportState.Reason.Unreadable -> R.string.import_unreadable
+        },
     )
 }
 

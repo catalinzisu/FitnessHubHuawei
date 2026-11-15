@@ -44,3 +44,24 @@ interface DailySummaryDao {
     @Query("DELETE FROM daily_summary")
     suspend fun deleteAll()
 }
+
+/**
+ * Average stress score (Huawei's 1–99 scale) of one day. Health Connect has no stress type, so
+ * stress from a HUAWEI Health export is kept here, in the app's own database.
+ */
+@Entity(tableName = "stress_day")
+data class StressDayEntity(
+    /** ISO date, e.g. "2026-11-08". */
+    @PrimaryKey val date: String,
+    val averageScore: Int,
+    val readings: Int,
+)
+
+@Dao
+interface StressDao {
+    @Upsert
+    suspend fun upsertAll(days: List<StressDayEntity>)
+
+    @Query("SELECT * FROM stress_day WHERE date BETWEEN :from AND :to ORDER BY date")
+    suspend fun range(from: String, to: String): List<StressDayEntity>
+}

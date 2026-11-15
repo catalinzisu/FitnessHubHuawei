@@ -19,17 +19,21 @@ import androidx.sqlite.execSQL
         SessionExerciseEntity::class,
         SetEntryEntity::class,
         PendingDeletionEntity::class,
+        StressDayEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // 2 → 3: server sync columns and the pending_deletion table.
         AutoMigration(from = 2, to = 3, spec = AppDatabase.Migration2To3::class),
+        // 3 → 4: the stress_day table (stress from a HUAWEI Health export).
+        AutoMigration(from = 3, to = 4),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dailySummaryDao(): DailySummaryDao
     abstract fun gymDao(): GymDao
+    abstract fun stressDao(): StressDao
 
     /**
      * Room writes the ALTER TABLE statements itself (from schemas/2.json and 3.json). This only

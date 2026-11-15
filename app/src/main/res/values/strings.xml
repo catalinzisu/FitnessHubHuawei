@@ -292,6 +292,17 @@
     <!-- Settings -->
     <string name="settings_hc">Health Connect permissions</string>
     <string name="settings_hc_desc">See or change what Fitness Hub can read.</string>
+    <!-- HUAWEI Health export import -->
+    <string name="import_title">Import HUAWEI Health export</string>
+    <string name="import_desc">Pick the unpacked export folder to add your history (sleep, heart rate, steps, stress) to Health Connect. Nothing is sent anywhere.</string>
+    <string name="import_reading">Reading the export… %1$d%%</string>
+    <string name="import_writing">Saving to Health Connect… %1$d%%</string>
+    <string name="import_refreshing">Updating daily totals… %1$d%%</string>
+    <string name="import_done">Imported %1$d days: %2$d nights of sleep, %3$d heart-rate readings. Tap to import again (nothing is doubled).</string>
+    <string name="import_no_files">No HUAWEI Health data in that folder. Pick the folder you unpacked the export into.</string>
+    <string name="import_permissions_denied">Saving to Health Connect needs its permissions. Tap the row again to allow them.</string>
+    <string name="import_unreadable">A file in the export couldn\'t be read. See Debug log for details.</string>
+    <string name="import_no_health_connect">Health Connect isn\'t available on this phone, so there is nowhere to import into.</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_privacy_desc">What the app reads, stores and sends.</string>
     <string name="settings_log">Debug log</string>
@@ -303,7 +314,7 @@
     <string name="seed_confirm_body">The fake records mix with your real watch data in Health Connect. Use this on the emulator. You can remove them with “Delete test data”.</string>
     <string name="seed_confirm_ok">Write test data</string>
     <string name="seed_clear">Delete test data</string>
-    <string name="seed_clear_desc">Removes only records this app wrote. Watch data is untouched.</string>
+    <string name="seed_clear_desc">Removes only the fake records from Seed test data. Watch data and an imported HUAWEI history are untouched.</string>
     <string name="seed_done">Wrote %1$d test records.</string>
     <string name="seed_cleared">Test data deleted.</string>
     <string name="seed_missing_permission">Allow the write permissions first: open Today and tap “Grant access”.</string>

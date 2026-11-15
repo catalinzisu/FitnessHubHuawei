@@ -37,6 +37,21 @@ object HealthPermissions {
     /** Finished gym sessions are saved to Health Connect as strength-training sessions. */
     val WRITE_WORKOUTS: String = HealthPermission.getWritePermission(ExerciseSessionRecord::class)
 
+    /**
+     * Writing the history from a HUAWEI Health export (Settings > Import). Asked for only when the
+     * user starts an import, not on the first permission screen.
+     */
+    val IMPORT_WRITE: Set<String> = setOf<KClass<out Record>>(
+        StepsRecord::class,
+        DistanceRecord::class,
+        ActiveCaloriesBurnedRecord::class,
+        HeartRateRecord::class,
+        RestingHeartRateRecord::class,
+        SleepSessionRecord::class,
+        OxygenSaturationRecord::class,
+        WeightRecord::class,
+    ).map { HealthPermission.getWritePermission(it) }.toSet()
+
     /** Lets WorkManager sync while the app is closed (only on Health Connect versions that support it). */
     val BACKGROUND: String = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
 
