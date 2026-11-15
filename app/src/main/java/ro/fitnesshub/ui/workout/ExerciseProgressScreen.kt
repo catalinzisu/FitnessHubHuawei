@@ -117,7 +117,7 @@ fun ExerciseProgressScreen(
                     item {
                         ChartCard(stringResource(R.string.progress_chart_1rm), stringResource(R.string.progress_chart_1rm_note)) {
                             SimpleChart(
-                                values = withOneRm.map { it.best1Rm!! },
+                                values = withOneRm.mapNotNull { it.best1Rm },
                                 kind = ChartKind.Line,
                                 formatValue = { WorkoutFormat.formatWeight(roundHalf(it)) },
                                 startLabel = date(withOneRm.first().startedAt, shortDate),
