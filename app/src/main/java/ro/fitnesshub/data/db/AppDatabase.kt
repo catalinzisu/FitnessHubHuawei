@@ -21,13 +21,15 @@ import androidx.sqlite.execSQL
         PendingDeletionEntity::class,
         StressDayEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // 2 → 3: server sync columns and the pending_deletion table.
         AutoMigration(from = 2, to = 3, spec = AppDatabase.Migration2To3::class),
         // 3 → 4: the stress_day table (stress from a HUAWEI Health export).
         AutoMigration(from = 3, to = 4),
+        // 4 → 5: workout_session.isDemo (demo workouts are never uploaded).
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

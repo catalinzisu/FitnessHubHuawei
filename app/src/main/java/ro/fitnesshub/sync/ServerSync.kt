@@ -177,7 +177,7 @@ class ServerSync(
         for (remote in changes.add) {
             val ids = remote.sets.associate { it.exerciseName to exerciseId(it.exerciseName, it.primaryMuscle) }
             val imported = SyncPlan.importedWorkout(remote, ids, remote.title?.let { templateIdByName[it] })
-            dao.insertSessionFromServer(imported.session, imported.exercises, imported.sets)
+            dao.insertFinishedSession(imported.session, imported.exercises, imported.sets)
         }
         changes.delete.forEach { dao.deleteSessionFromServer(it) }
         logChanges("workouts", changes.add.size, 0, changes.delete.size)

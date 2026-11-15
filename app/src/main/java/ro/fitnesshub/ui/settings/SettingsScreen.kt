@@ -212,6 +212,18 @@ fun SettingsScreen(
                     onClick = { confirmSeed = true },
                 )
                 SettingsRow(
+                    title = stringResource(R.string.demo_title),
+                    description = stringResource(R.string.demo_desc),
+                    enabled = !state.working,
+                    onClick = viewModel::seedDemoWorkouts,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.demo_clear),
+                    description = stringResource(R.string.demo_clear_desc),
+                    enabled = !state.working,
+                    onClick = viewModel::clearDemoWorkouts,
+                )
+                SettingsRow(
                     title = stringResource(R.string.seed_clear),
                     description = stringResource(R.string.seed_clear_desc),
                     enabled = !state.working,

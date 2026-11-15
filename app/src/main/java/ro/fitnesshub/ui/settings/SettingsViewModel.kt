@@ -18,6 +18,7 @@ import ro.fitnesshub.data.HealthRepository
 import ro.fitnesshub.data.auth.AuthRepository
 import ro.fitnesshub.data.auth.SignInChoice
 import ro.fitnesshub.data.coach.CoachConsent
+import ro.fitnesshub.data.demo.DemoWorkoutSeeder
 import ro.fitnesshub.data.health.HealthConnectSource
 import ro.fitnesshub.data.health.HealthPermissions
 import ro.fitnesshub.data.health.SeedDataWriter
@@ -63,6 +64,7 @@ class SettingsViewModel(
     private val api: FitnessApi,
     private val coachConsent: CoachConsent,
     private val huaweiImporter: HuaweiImporter,
+    private val demoWorkouts: DemoWorkoutSeeder,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -155,6 +157,11 @@ class SettingsViewModel(
         }
     }
 
+    /** Debug: 10 weeks of workouts with a bench plateau, for trying the coach. Never uploaded. */
+    fun seedDemoWorkouts() = runTool { UiMessage(R.string.demo_done, listOf(demoWorkouts.seed())) }
+
+    fun clearDemoWorkouts() = runTool { UiMessage(R.string.demo_cleared, listOf(demoWorkouts.clear())) }
+
     fun clearTestData() = runTool {
         if (!seedDataWriter.hasWritePermissions()) {
             UiMessage(R.string.seed_missing_permission)
@@ -217,6 +224,7 @@ class SettingsViewModel(
                     app.container.fitnessApi,
                     app.container.coachConsent,
                     app.container.huaweiImporter,
+                    app.container.demoWorkoutSeeder,
                 )
             }
         }

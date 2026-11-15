@@ -370,8 +370,8 @@ abstract class GymDao {
     @Query("DELETE FROM workout_template WHERE id = :id AND editVersion = syncedVersion")
     abstract suspend fun deleteTemplateFromServer(id: Long)
 
-    /** Finished workouts the server doesn't have yet. */
-    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL AND serverId IS NULL ORDER BY startedAt")
+    /** Finished workouts the server doesn't have yet. Demo workouts stay on the phone. */
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL AND serverId IS NULL AND isDemo = 0 ORDER BY startedAt")
     abstract suspend fun sessionsToUpload(): List<WorkoutSessionEntity>
 
     @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL")
@@ -395,9 +395,9 @@ abstract class GymDao {
     @Insert
     protected abstract suspend fun insertSets(sets: List<SetEntryEntity>)
 
-    /** Adds a finished workout that came from the server, with its exercises and sets. */
+    /** Adds a finished workout with its exercises and sets (one from the server, or a demo one). */
     @Transaction
-    open suspend fun insertSessionFromServer(
+    open suspend fun insertFinishedSession(
         session: WorkoutSessionEntity,
         exercises: List<SessionExerciseEntity>,
         sets: List<SetEntryEntity>,
@@ -411,6 +411,10 @@ abstract class GymDao {
     /** Deleted on another device: remove it here without queueing a delete for the server. */
     @Query("DELETE FROM workout_session WHERE id = :id")
     abstract suspend fun deleteSessionFromServer(id: Long)
+
+    /** Removes every demo workout (their exercises and sets go with them). Returns how many. */
+    @Query("DELETE FROM workout_session WHERE isDemo = 1")
+    abstract suspend fun deleteDemoSessions(): Int
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract suspend fun insertPendingDeletion(deletion: PendingDeletionEntity)

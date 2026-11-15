@@ -322,6 +322,12 @@
     <string name="seed_confirm_body">The fake records mix with your real watch data in Health Connect. Use this on the emulator. You can remove them with “Delete test data”.</string>
     <string name="seed_confirm_ok">Write test data</string>
     <string name="seed_clear">Delete test data</string>
+    <string name="demo_title">Seed demo workouts</string>
+    <string name="demo_desc">10 weeks of upper/lower workouts ending yesterday: bench press stalls for the last 4 weeks, squat keeps going up. For trying the coach. Never uploaded to the server.</string>
+    <string name="demo_done">Added %1$d demo workouts.</string>
+    <string name="demo_clear">Remove demo workouts</string>
+    <string name="demo_clear_desc">Deletes only the demo workouts; your own workouts stay.</string>
+    <string name="demo_cleared">Removed %1$d demo workouts.</string>
     <string name="seed_clear_desc">Removes only the fake records from Seed test data. Watch data and an imported HUAWEI history are untouched.</string>
     <string name="seed_done">Wrote %1$d test records.</string>
     <string name="seed_cleared">Test data deleted.</string>

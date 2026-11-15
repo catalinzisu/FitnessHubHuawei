@@ -105,6 +105,8 @@ data class WorkoutSessionEntity(
      * The local [id] can't be used: two phones both have a workout #5.
      */
     @ColumnInfo(defaultValue = "0") val syncId: Long = 0,
+    /** Made by the debug "Seed demo workouts" tool: shown like any workout, never uploaded. */
+    @ColumnInfo(defaultValue = "0") val isDemo: Boolean = false,
 )
 
 /** The exercises of one session, copied from the template when it starts, plus any added on the fly. */
