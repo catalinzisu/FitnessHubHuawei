@@ -204,6 +204,9 @@
     <string name="auth_error_unknown">Something went wrong. Try again.</string>
 
     <!-- AI coach -->
+    <string name="try_again">Try again</string>
+    <string name="coach_failed">Something went wrong while reading your workouts on this phone, so there is no answer. Your question is still in the field.</string>
+    <string name="coach_preview_failed">Couldn\'t read your workouts on this phone, so there is nothing to show yet.</string>
     <string name="coach_optin_title">Turn on AI explanations?</string>
     <string name="coach_optin_body">Your question and an anonymous summary of your last 8 weeks go to our server, which asks Google\'s Gemini to explain your numbers. Gemini is only for people 18 and over. The answers are written by AI: they can be wrong and are not medical advice.\n\nWhile this is off, nothing is sent: the coach answers with the numbers it finds on this phone. You can change it any time in Settings.</string>
     <string name="coach_optin_enable">Turn on</string>

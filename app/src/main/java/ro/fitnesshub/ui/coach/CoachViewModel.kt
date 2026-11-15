@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,7 @@ import ro.fitnesshub.api.LiftStatus
 import ro.fitnesshub.data.coach.CoachConsent
 import ro.fitnesshub.data.coach.CoachRepository
 import ro.fitnesshub.data.coach.CoachResult
+import ro.fitnesshub.util.AppLog
 
 data class CoachUiState(
     /** The "ask your own question" field. */
@@ -31,6 +33,11 @@ data class CoachUiState(
     val stuckLift: String? = null,
     /** The user turned on AI explanations (opt-in); off → the opt-in card is shown and nothing is sent. */
     val aiEnabled: Boolean = false,
+    /**
+     * The last question couldn't be answered at all (reading the workouts failed). Network problems
+     * never land here: they give an offline answer instead. The question stays in the field to retry.
+     */
+    val failed: Boolean = false,
 )
 
 /** The Coach tab. One question at a time; the answer stays on screen across rotation (ViewModel). */
@@ -48,10 +55,17 @@ class CoachViewModel(
             consent.enabled.collect { enabled -> _state.update { it.copy(aiEnabled = enabled) } }
         }
         // Offline and fast: only to offer a quick question about the user's own stuck lift.
+        // If it fails, there is simply no such chip.
         viewModelScope.launch {
-            val findings = repository.localFindings()
-            val stuck = findings.lifts.firstOrNull { it.status == LiftStatus.Regressing || it.status == LiftStatus.Plateau }
-            _state.update { it.copy(stuckLift = stuck?.exercise) }
+            try {
+                val findings = repository.localFindings()
+                val stuck = findings.lifts.firstOrNull { it.status == LiftStatus.Regressing || it.status == LiftStatus.Plateau }
+                _state.update { it.copy(stuckLift = stuck?.exercise) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e(TAG, "Could not check for stuck lifts", e)
+            }
         }
     }
 
@@ -70,10 +84,18 @@ class CoachViewModel(
             return
         }
         if (_state.value.asking) return
-        _state.update { it.copy(asking = true, questionError = null) }
+        _state.update { it.copy(asking = true, questionError = null, failed = false) }
         viewModelScope.launch {
-            val result = repository.ask(text, useAi = consent.enabled.value)
-            _state.update { it.copy(asking = false, result = result, question = "") }
+            try {
+                val result = repository.ask(text, useAi = consent.enabled.value)
+                _state.update { it.copy(asking = false, result = result, question = "") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // E.g. the database couldn't be read. Keep the question so "Try again" can resend it.
+                AppLog.e(TAG, "Coach question failed", e)
+                _state.update { it.copy(asking = false, failed = true, question = text) }
+            }
         }
     }
 
@@ -81,6 +103,8 @@ class CoachViewModel(
     fun enableAi() = consent.setEnabled(true)
 
     companion object {
+        private const val TAG = "Coach"
+
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as FitnessHubApp

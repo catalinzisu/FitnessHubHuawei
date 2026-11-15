@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,18 @@ fun CoachPreviewScreen(
         },
     ) { padding ->
         val overview = state.overview
+        // Three states before the content: loading, failed (with Try again), then ready.
+        if (state.failed) {
+            Column(
+                Modifier.padding(padding).fillMaxSize().padding(32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.coach_preview_failed), style = MaterialTheme.typography.bodyLarge)
+                TextButton(onClick = viewModel::load) { Text(stringResource(R.string.try_again)) }
+            }
+            return@Scaffold
+        }
         if (state.loading || overview == null) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Scaffold

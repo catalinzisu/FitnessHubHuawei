@@ -1,6 +1,7 @@
 package ro.fitnesshub.data.coach
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ro.fitnesshub.api.CoachFindings
@@ -47,6 +48,18 @@ class CoachResultTest {
         val result = CoachResult.local("Why?", summary, OfflineReason.AiOff)
         assertEquals(OfflineReason.AiOff, (result as CoachResult.Offline).reason)
         assertEquals(LiftStatus.Plateau, result.findings.lifts.single().status)
+    }
+
+    @Test
+    fun tryAgain_onlyWhenAskingAgainCanHelp() {
+        // The server or the AI may be back next time.
+        assertTrue(OfflineReason.Unreachable.canRetry)
+        assertTrue(OfflineReason.AiUnavailable.canRetry)
+        assertTrue(OfflineReason.Other.canRetry)
+        // These need the user to do something first (turn AI on, sign in) or can't change at all.
+        assertFalse(OfflineReason.AiOff.canRetry)
+        assertFalse(OfflineReason.NotSignedIn.canRetry)
+        assertFalse(OfflineReason.NoServer.canRetry)
     }
 
     @Test

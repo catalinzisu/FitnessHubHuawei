@@ -139,13 +139,27 @@ fun CoachScreen(
                 }
             }
 
-            state.result?.let { ResultView(it) }
+            if (state.failed) {
+                // Not a network problem (those give an offline answer): something on the phone failed.
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.coach_failed), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = viewModel::askTyped) { Text(stringResource(R.string.try_again)) }
+                    }
+                }
+            }
+
+            state.result?.let { ResultView(it, onRetry = { ask(it.question) }, retryEnabled = !state.asking) }
         }
     }
 }
 
+/** [onRetry] asks the same question again; offered when the server or the AI may answer next time. */
 @Composable
-private fun ResultView(result: CoachResult) {
+private fun ResultView(result: CoachResult, onRetry: () -> Unit, retryEnabled: Boolean) {
     // TalkBack reads the new answer when it arrives.
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -178,11 +192,12 @@ private fun ResultView(result: CoachResult) {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        stringResource(offlineText(result.reason)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp),
-                    )
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(offlineText(result.reason)), style = MaterialTheme.typography.bodyMedium)
+                        if (result.reason.canRetry) {
+                            TextButton(onClick = onRetry, enabled = retryEnabled) { Text(stringResource(R.string.try_again)) }
+                        }
+                    }
                 }
                 FindingsView(result.findings)
             }

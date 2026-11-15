@@ -54,6 +54,9 @@ enum class OfflineReason {
     /** Anything else (e.g. sign-in rejected, request refused). */
     Other;
 
+    /** Asking again may work (the server or the AI may be back); the other reasons need the user to act. */
+    val canRetry: Boolean get() = this == Unreachable || this == AiUnavailable || this == Other
+
     companion object {
         fun of(error: ApiError): OfflineReason = when (error) {
             ApiError.NotSignedIn -> NotSignedIn
