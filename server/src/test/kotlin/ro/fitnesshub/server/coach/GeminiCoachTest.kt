@@ -13,6 +13,7 @@ import kotlinx.coroutines.runBlocking
 import ro.fitnesshub.api.CoachFindings
 import ro.fitnesshub.api.LiftFindings
 import ro.fitnesshub.api.LiftStatus
+import ro.fitnesshub.coach.CoachPrompt
 import ro.fitnesshub.server.UpstreamException
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,13 +1,18 @@
-package ro.fitnesshub.server.coach
+package ro.fitnesshub.coach
 
 import kotlinx.serialization.json.Json
 import ro.fitnesshub.api.CoachFindings
 
 /**
- * What the AI is told (plan section 7). Pure text building, unit-tested (CoachPromptTest).
+ * What the AI is told (plan section 7). Pure text building.
  * The AI gets only the detector's findings and the question: never the raw summary, never who asks.
+ * Shared, so the server (GeminiCoach) and the app (when the server can't be reached, FirebaseCoachAi)
+ * send Gemini exactly the same rules and message.
  */
 object CoachPrompt {
+
+    /** The Gemini model both use. The server's GEMINI_MODEL can override it there. */
+    const val MODEL = "gemini-3.5-flash-lite"
 
     /** The coach's rules, sent as Gemini's system instruction. */
     val RULES = """

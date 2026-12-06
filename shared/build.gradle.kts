@@ -19,6 +19,7 @@ kotlin {
 
 dependencies {
     api(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json) // CoachPrompt writes the findings as JSON
 
     testImplementation(libs.kotlin.test.junit) // PlateauDetectorTest
 }

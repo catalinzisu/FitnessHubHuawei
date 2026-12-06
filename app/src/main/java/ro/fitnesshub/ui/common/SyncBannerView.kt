@@ -27,7 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ro.fitnesshub.R
 import ro.fitnesshub.sync.SyncBanner
 
-/** The offline / server-unavailable strip above the bottom tabs. Draws nothing when all is well. */
+/** The offline / server-unavailable message at the top of Settings, with Retry. Draws nothing when all is well. */
 @Composable
 fun SyncBannerView(viewModel: SyncBannerViewModel = viewModel(factory = SyncBannerViewModel.Factory)) {
     val state by viewModel.state.collectAsStateWithLifecycle()

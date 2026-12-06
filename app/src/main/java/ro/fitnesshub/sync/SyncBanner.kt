@@ -1,8 +1,9 @@
 package ro.fitnesshub.sync
 
 /**
- * The strip shown above the bottom tabs when the server can't be used. The app works the same
- * either way (everything is saved on the phone); the banner only says that syncing waits.
+ * What to tell the user when the server can't be used: a small warning sign on the Settings tab
+ * and the message (with Retry) at the top of Settings. The app works the same either way
+ * (everything is saved on the phone); it only says that syncing waits.
  */
 enum class SyncBanner {
     None,

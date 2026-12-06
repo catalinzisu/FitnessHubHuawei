@@ -48,6 +48,7 @@ import ro.fitnesshub.data.health.HealthPermissions
 import ro.fitnesshub.data.huawei.HuaweiImportState
 import ro.fitnesshub.data.huawei.HuaweiImporter
 import ro.fitnesshub.ui.common.HealthConnectIntents
+import ro.fitnesshub.ui.common.SyncBannerView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,6 +113,8 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
         ) {
+            // Offline / server unavailable, with Retry (draws nothing when all is well).
+            SyncBannerView()
             when (val account = state.account) {
                 AccountState.NotConfigured -> SettingsRow(
                     title = stringResource(R.string.settings_account),

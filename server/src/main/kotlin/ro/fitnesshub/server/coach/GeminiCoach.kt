@@ -17,6 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import ro.fitnesshub.api.CoachFindings
+import ro.fitnesshub.coach.CoachPrompt
 import ro.fitnesshub.server.UpstreamException
 
 /**
@@ -73,7 +74,7 @@ class GeminiCoach(
     }
 
     companion object {
-        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
+        const val DEFAULT_MODEL = CoachPrompt.MODEL
         private const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
         private const val MAX_OUTPUT_TOKENS = 2048 // room for the model's thinking + ~200 words
         private const val MAX_ANSWER_CHARS = 3_000

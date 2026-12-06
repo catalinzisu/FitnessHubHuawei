@@ -16,6 +16,7 @@ import ro.fitnesshub.data.HealthRepository
 import ro.fitnesshub.data.NetworkMonitor
 import ro.fitnesshub.data.coach.CoachConsent
 import ro.fitnesshub.data.coach.CoachRepository
+import ro.fitnesshub.data.coach.FirebaseCoachAi
 import ro.fitnesshub.data.demo.DemoWorkoutSeeder
 import ro.fitnesshub.data.auth.AuthRepository
 import ro.fitnesshub.data.auth.SignInChoice
@@ -103,7 +104,16 @@ class AppContainer(context: Context) {
 
     val networkMonitor: NetworkMonitor by lazy { NetworkMonitor(appContext) }
 
-    val coachRepository: CoachRepository by lazy { CoachRepository(database.gymDao(), database.dailySummaryDao(), database.stressDao(), fitnessApi) }
+    val coachRepository: CoachRepository by lazy {
+        CoachRepository(
+            database.gymDao(),
+            database.dailySummaryDao(),
+            database.stressDao(),
+            fitnessApi,
+            // Gemini through Firebase when our server can't be reached (only with Firebase in the build).
+            fallbackAi = if (firebaseConfigured) FirebaseCoachAi() else null,
+        )
+    }
     val coachConsent: CoachConsent by lazy { CoachConsent(appContext) }
 
     /** Training days and workouts ↔ the server; run by ServerSyncWorker. */

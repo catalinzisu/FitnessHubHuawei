@@ -108,7 +108,8 @@ Ordinea demo-ului (aprox. 5 minute):
 - **Logică business pe server** (nu doar salvare):
   - `server/stats/WeeklyStats.kt`: volum pe mușchi, antrenamente pe săptămână față de obiectiv, recorduri (1RM Epley);
   - `shared/coach/PlateauDetector.kt`: reguli care găsesc exercițiile blocate și cauze posibile;
-  - `server/coach/GeminiCoach.kt`: cere explicația de la Gemini, cu cheia din variabila de mediu `GEMINI_API_KEY`.
+  - `server/coach/GeminiCoach.kt`: cere explicația de la Gemini, cu cheia din variabila de mediu `GEMINI_API_KEY`;
+  - regulile și mesajul pentru Gemini sunt în `shared/coach/CoachPrompt.kt`, folosit și de server, și de aplicație.
 - **Aplicația le folosește**: sincronizarea (templates + workouts), ecranul Stats (stats + profile), Coach (analyze), Settings (health + profile).
 - Erori JSON uniforme (400 / 401 / 404 / 502) prin `StatusPages` în `server/Plugins.kt`.
 - Teste: `server/src/test/` cu `testApplication`, câte un fișier pe rută (`StatsRoutesTest`, `ProfileRoutesTest`, …).
@@ -141,6 +142,7 @@ Ordinea demo-ului (aprox. 5 minute):
   - La prima pornire încarcă ultimele 8 săptămâni (`HealthSync.loadHistoryIfNeeded`); datele mai vechi de 30 de zile cer permisiunea „Past data” (`READ_HEALTH_DATA_HISTORY`).
 - **WorkManager** (exemplu dat în barem): citire Health Connect în fundal la 3 ore (`app/sync/SyncWorker.kt`) și sincronizare cu serverul (`ServerSyncWorker.kt`), cu constrângeri și retry.
 - În plus: AI coach cu Gemini prin serverul propriu, cu previzualizarea datelor trimise; import din exportul HUAWEI Health.
+- Când serverul nu răspunde, Coach-ul cere explicația direct prin **Firebase AI Logic** (`app/data/coach/FirebaseCoachAi.kt`): fără cheie API în aplicație, Firebase folosește proiectul aplicației. `CoachRepository.ask` încearcă întâi serverul, apoi Firebase, iar la final arată doar concluziile detectorului.
 
 ---
 

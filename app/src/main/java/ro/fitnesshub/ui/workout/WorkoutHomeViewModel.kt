@@ -23,8 +23,9 @@ import java.time.LocalDate
 data class WorkoutHomeUiState(
     val activeSession: WorkoutSessionEntity? = null,
     val today: DayOfWeek = LocalDate.now().dayOfWeek,
-    val todaysTemplates: List<TemplateSummary> = emptyList(),
     val templates: List<TemplateSummary> = emptyList(),
+    /** What "Start workout" offers: every training day, the ones planned for today first. */
+    val startChoices: List<TemplateSummary> = emptyList(),
     val recent: List<SessionSummary> = emptyList(),
     /** One-shot event: a workout was just started and its screen should open. */
     val startedSessionId: Long? = null,
@@ -44,12 +45,16 @@ class WorkoutHomeViewModel(private val repository: GymRepository) : ViewModel() 
         WorkoutHomeUiState(
             activeSession = active,
             today = today,
-            todaysTemplates = templates.filter { today in WorkoutFormat.parseWeekdays(it.template.weekdays) },
             templates = templates,
+            startChoices = templates.sortedByDescending { isPlanned(it, today) },
             recent = recent,
             startedSessionId = started,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkoutHomeUiState())
+
+    /** True when [summary]'s weekdays include [day] (shown as "Planned today"). */
+    fun isPlanned(summary: TemplateSummary, day: DayOfWeek = state.value.today): Boolean =
+        day in WorkoutFormat.parseWeekdays(summary.template.weekdays)
 
     /** Starts a workout (or reuses the one in progress); the screen opens it via [WorkoutHomeUiState.startedSessionId]. */
     fun start(templateId: Long?) {

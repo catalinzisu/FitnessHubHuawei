@@ -2,19 +2,22 @@ package ro.fitnesshub.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -29,12 +32,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
-import androidx.navigation.NavHostController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -42,19 +46,20 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import ro.fitnesshub.R
+import ro.fitnesshub.sync.SyncBanner
 import ro.fitnesshub.ui.auth.LoginScreen
 import ro.fitnesshub.ui.auth.RegisterScreen
 import ro.fitnesshub.ui.auth.ResetPasswordScreen
-import ro.fitnesshub.ui.common.SyncBannerView
 import ro.fitnesshub.ui.coach.CoachPreviewScreen
 import ro.fitnesshub.ui.coach.CoachScreen
+import ro.fitnesshub.ui.common.SyncBannerViewModel
 import ro.fitnesshub.ui.dashboard.DashboardScreen
 import ro.fitnesshub.ui.log.LogScreen
 import ro.fitnesshub.ui.privacy.PrivacyPolicyScreen
 import ro.fitnesshub.ui.settings.SettingsScreen
+import ro.fitnesshub.ui.stats.WeeklyStatsScreen
 import ro.fitnesshub.ui.workout.ActiveWorkoutScreen
 import ro.fitnesshub.ui.workout.ExerciseLibraryScreen
-import ro.fitnesshub.ui.stats.WeeklyStatsScreen
 import ro.fitnesshub.ui.workout.ExerciseProgressScreen
 import ro.fitnesshub.ui.workout.TemplateEditorScreen
 import ro.fitnesshub.ui.workout.WorkoutHomeScreen
@@ -92,22 +97,23 @@ fun AppNavHost(startAtSignIn: Boolean) {
     // Responsive layout: BoxWithConstraints tells how wide the window is. On a wide window (a tablet,
     // or a phone turned to landscape) the tabs go in a navigation rail at the side, which leaves the
     // scarce height to the content; otherwise in a bottom bar. 600 dp is Material's "medium" width.
+    // Offline / server unavailable: only a small warning sign on the Settings tab; the message
+    // and "Retry" are at the top of Settings (SyncBannerView).
+    val syncBanner: SyncBannerViewModel = viewModel(factory = SyncBannerViewModel.Factory)
+    val syncProblem = syncBanner.state.collectAsStateWithLifecycle().value.banner != SyncBanner.None
+
     BoxWithConstraints {
         val useRail = maxWidth >= 600.dp
         Scaffold(
             bottomBar = {
-                if (!inAuth) Column {
-                    // Offline / server unavailable: on every tab, at the bottom (above the tabs, if any).
-                    SyncBannerView()
-                    if (!useRail) NavigationBar {
-                        TopDestination.entries.forEach { tab ->
-                            NavigationBarItem(
-                                selected = isSelected(tab),
-                                onClick = { navController.onTabClick(tab, isSelected(tab)) },
-                                icon = { Icon(tab.icon, contentDescription = null) },
-                                label = { Text(stringResource(tab.label)) },
-                            )
-                        }
+                if (!inAuth && !useRail) NavigationBar {
+                    TopDestination.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = isSelected(tab),
+                            onClick = { navController.onTabClick(tab, isSelected(tab)) },
+                            icon = { TabIcon(tab, syncProblem) },
+                            label = { Text(stringResource(tab.label)) },
+                        )
                     }
                 }
             },
@@ -133,7 +139,7 @@ fun AppNavHost(startAtSignIn: Boolean) {
                         NavigationRailItem(
                             selected = isSelected(tab),
                             onClick = { navController.onTabClick(tab, isSelected(tab)) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = { TabIcon(tab, syncProblem) },
                             label = { Text(stringResource(tab.label)) },
                         )
                     }
@@ -141,6 +147,25 @@ fun AppNavHost(startAtSignIn: Boolean) {
                 AppNavGraph(navController, startAtSignIn, Modifier.weight(1f))
             }
         }
+    }
+}
+
+/** A tab's icon; the Settings tab gets a small warning sign while the server can't be reached. */
+@Composable
+private fun TabIcon(tab: TopDestination, syncProblem: Boolean) {
+    if (tab == TopDestination.Settings && syncProblem) {
+        BadgedBox(
+            badge = {
+                Icon(
+                    Icons.Filled.Warning,
+                    contentDescription = stringResource(R.string.banner_badge),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(12.dp),
+                )
+            },
+        ) { Icon(tab.icon, contentDescription = null) }
+    } else {
+        Icon(tab.icon, contentDescription = null)
     }
 }
 
