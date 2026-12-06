@@ -81,7 +81,7 @@ class AppContainer(context: Context) {
     val gymRepository: GymRepository by lazy {
         GymRepository(database.gymDao(), appContext, healthConnect, onLocalChange = { ServerSyncWorker.syncSoon(appContext) })
     }
-    val healthSync: HealthSync by lazy { HealthSync(healthRepository, gymRepository) }
+    val healthSync: HealthSync by lazy { HealthSync(healthRepository, gymRepository, appContext) }
     val seedDataWriter: SeedDataWriter by lazy { SeedDataWriter(appContext) }
     val demoWorkoutSeeder: DemoWorkoutSeeder by lazy { DemoWorkoutSeeder(database.gymDao()) }
     val huaweiImporter: HuaweiImporter by lazy { HuaweiImporter(appContext, healthRepository, database.stressDao()) }

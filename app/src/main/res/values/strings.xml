@@ -32,8 +32,8 @@
     <!-- Dashboard -->
     <string name="metric_steps">Steps</string>
     <string name="metric_distance">Distance</string>
-    <string name="metric_active_kcal">Active calories</string>
-    <string name="metric_total_kcal">Total calories</string>
+    <string name="metric_active_kcal">Burned by moving</string>
+    <string name="metric_total_kcal">Burned in total (incl. at rest)</string>
     <string name="metric_heart_rate">Heart rate (avg)</string>
     <string name="metric_hr_range">Heart rate range</string>
     <string name="metric_resting_hr">Resting heart rate</string>
@@ -120,6 +120,7 @@
     <string name="exercises_search">Search</string>
     <string name="exercises_custom">Custom</string>
     <string name="exercises_none_found">No exercise matches your search.</string>
+    <string name="exercises_create_named">Add \"%1$s\"</string>
     <string name="exercises_add_custom">New exercise</string>
     <string name="exercises_name">Name</string>
     <string name="exercises_muscle">Main muscle</string>
@@ -159,18 +160,20 @@
     <string name="session_delete_confirm">Delete this workout from your history?</string>
     <string name="session_finish_confirm">Finish the workout? Exercises without sets are not saved in the history.</string>
     <string name="session_target">%1$d × %2$s · rest %3$s</string>
-    <string name="session_last_time">Last time: %1$s</string>
-    <string name="session_first_time">First time with this exercise.</string>
     <string name="session_weight">kg</string>
     <string name="session_reps">Reps</string>
     <string name="session_rpe">RPE</string>
     <string name="session_warmup">Warm-up</string>
     <string name="session_log_set">Log set</string>
+    <string name="session_delete_set">Delete set</string>
+    <string name="session_col_set">SET</string>
+    <string name="session_col_previous">PREVIOUS</string>
+    <string name="session_col_kg">KG</string>
+    <string name="session_col_reps">REPS</string>
     <string name="session_edit_set">Edit set</string>
     <string name="session_add_exercise">Add exercise</string>
     <string name="session_empty">Add the exercises you are doing.</string>
     <string name="session_finished_on">%1$s · %2$s</string>
-    <string name="session_set_rpe">RPE %1$s</string>
     <string name="session_set_warmup">W</string>
     <string name="session_invalid_weight">Enter a weight between 0 and 1000 kg.</string>
     <string name="session_invalid_reps">Enter reps between 1 and 100.</string>
@@ -373,7 +376,7 @@
     <string name="seed_done">Wrote %1$d test records.</string>
     <string name="seed_cleared">Test data deleted.</string>
     <string name="seed_missing_permission">Allow the write permissions first: open Today and tap “Grant access”.</string>
-    <string name="seed_failed">Could not write test data. Details are in the debug log.</string>
+    <string name="seed_failed">Something went wrong. Details are in the debug log.</string>
     <string name="seed_working">Working…</string>
 
     <!-- Progress, PRs, watch data (week 4) -->
@@ -406,6 +409,14 @@
     <string name="settings_background_sync">Background sync</string>
     <string name="settings_background_sync_on">On. Syncs about every 3 hours, even when the app is closed.</string>
     <string name="settings_background_sync_off">Off. Data syncs when you open the app. Tap to allow syncing in the background.</string>
+    <string name="settings_history">Past data</string>
+    <string name="settings_history_on">On. The app reads up to 8 weeks back from Health Connect.</string>
+    <string name="settings_history_off">Off. Health Connect shows only the last 30 days. Tap to allow older data, so the coach gets 8 weeks.</string>
+    <string name="settings_history_unsupported">Not supported by this Health Connect version. Only the last 30 days can be read.</string>
+    <string name="settings_reload_history">Reload watch history</string>
+    <string name="settings_reload_history_desc">Reads the last 8 weeks from Health Connect again, e.g. after Gadgetbridge sent its older data.</string>
+    <string name="history_reloaded">Done: %1$d of the last %2$d days have watch data.</string>
+    <string name="history_loading">Loading past days from Health Connect: %1$d of %2$d</string>
     <string name="settings_background_sync_unsupported">Not supported by this Health Connect version. Data syncs when you open the app.</string>
     <string name="settings_export">Save workouts to Health Connect</string>
     <string name="settings_export_on">On. Finished gym workouts appear in Health Connect as strength training.</string>
@@ -424,7 +435,7 @@
     <string name="privacy_intro">Last updated: 15 November 2026.\n\nFitness Hub is a student project. It is not a medical device and does not give medical advice. This page says what the app reads, what it keeps, and what leaves the phone.</string>
 
     <string name="privacy_reads_title">What the app reads</string>
-    <string name="privacy_reads_body">From Health Connect: steps, distance, active and total calories, heart rate, resting heart rate, sleep, exercise sessions, SpO2 and weight, only for the types you allow. If you allow background access, it also reads about every 3 hours. You can change this any time in Health Connect.\n\nIf you import a HUAWEI Health export, the app reads only the folder you pick.</string>
+    <string name="privacy_reads_body">From Health Connect: steps, distance, active and total calories, heart rate, resting heart rate, sleep, exercise sessions, SpO2 and weight, only for the types you allow. If you allow background access, it also reads about every 3 hours. The first time, it reads up to 8 weeks back; data older than 30 days only if you allow \"Past data\". You can change this any time in Health Connect.\n\nIf you import a HUAWEI Health export, the app reads only the folder you pick.</string>
 
     <string name="privacy_writes_title">What the app writes to Health Connect</string>
     <string name="privacy_writes_body">If you turn it on, each finished gym workout is saved as a strength-training session (name, start and end only, no sets).\n\nA HUAWEI Health import writes that history (steps, distance, calories, heart rate, resting heart rate, sleep, SpO2, weight) to Health Connect. Stress has no Health Connect type, so it is kept in the app\'s own database.</string>

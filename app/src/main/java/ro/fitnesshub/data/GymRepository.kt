@@ -38,12 +38,14 @@ class GymRepository(
 
     fun recentSessions(limit: Int = 10): Flow<List<SessionSummary>> = dao.observeRecentSessions(limit)
 
-    /** Fills the exercise table from assets on first launch. */
+    /**
+     * Adds the built-in exercises from assets that aren't in the table yet. Runs at every start, so
+     * exercises added in an app update appear too; existing names are skipped (unique index + IGNORE).
+     */
     suspend fun ensureExerciseLibrary() {
-        if (dao.exerciseCount() > 0) return
         val exercises = ExerciseLibrary.load(context)
         dao.insertExercises(exercises)
-        AppLog.i(TAG, "Loaded ${exercises.size} built-in exercises")
+        AppLog.i(TAG, "Built-in exercises checked: ${exercises.size}")
     }
 
     /** Returns the new id, or null if an exercise with that name already exists. */

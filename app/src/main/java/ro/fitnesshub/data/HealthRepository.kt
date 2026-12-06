@@ -21,6 +21,15 @@ class HealthRepository(
 
     fun backgroundReadSupported(): Boolean = source.backgroundReadSupported()
 
+    fun historyReadSupported(): Boolean = source.historyReadSupported()
+
+    /** Health Connect lets the app read data older than 30 days. */
+    suspend fun canReadHistory(): Boolean = source.canReadHistory()
+
+    /** How many stored days between [from] and [to] have data from some app (a watch, Gadgetbridge…). */
+    suspend fun daysWithData(from: LocalDate, to: LocalDate): Int =
+        dao.range(from.toString(), to.toString()).count { it.sources.isNotBlank() }
+
     fun observeDay(date: LocalDate): Flow<DailySummaryEntity?> = dao.observe(date.toString())
 
     /** True when every read permission is granted. */

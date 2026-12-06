@@ -35,6 +35,19 @@ object ExerciseLibrary {
         }
     }
 
+    /** Other names people search for; the library search matches these too. */
+    private val ALIASES = mapOf(
+        "Overhead Press" to "Military Press",
+        "Pec Deck" to "Butterfly",
+        "Reverse Pec Deck" to "Rear Delt Machine",
+        "T-Bar Row" to "Long Bar Row",
+        "Lat Pulldown" to "Pulldown",
+    )
+
+    /** True when [query] is part of the exercise's name or of its other name. */
+    fun matches(name: String, query: String): Boolean =
+        name.contains(query, ignoreCase = true) || ALIASES[name]?.contains(query, ignoreCase = true) == true
+
     /** "hamstrings" → "Hamstrings". */
     fun label(key: String): String = key.replaceFirstChar { it.uppercase() }
 }

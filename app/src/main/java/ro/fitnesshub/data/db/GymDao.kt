@@ -16,9 +16,6 @@ abstract class GymDao {
     @Query("SELECT * FROM exercise ORDER BY primaryMuscle, name")
     abstract fun observeExercises(): Flow<List<ExerciseEntity>>
 
-    @Query("SELECT COUNT(*) FROM exercise")
-    abstract suspend fun exerciseCount(): Int
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertExercises(exercises: List<ExerciseEntity>)
 

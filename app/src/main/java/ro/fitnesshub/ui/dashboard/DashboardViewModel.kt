@@ -31,8 +31,10 @@ data class DashboardUiState(
     val summary: DailySummaryEntity? = null,
     val isSyncing: Boolean = false,
     val syncFailed: Boolean = false,
+    /** Loading the older days the first time: days done and total; null when not loading. */
+    val historyProgress: Pair<Int, Int>? = null,
     /** What "Grant access" asks for; depends on the Health Connect version. */
-    val permissionsToRequest: Set<String> = HealthPermissions.requested(backgroundSupported = false),
+    val permissionsToRequest: Set<String> = HealthPermissions.requested(backgroundSupported = false, historySupported = false),
 )
 
 class DashboardViewModel(
@@ -69,7 +71,10 @@ class DashboardViewModel(
                 return@launch
             }
             _state.update {
-                it.copy(permissionsToRequest = HealthPermissions.requested(repository.backgroundReadSupported()))
+                it.copy(permissionsToRequest = HealthPermissions.requested(
+                    backgroundSupported = repository.backgroundReadSupported(),
+                    historySupported = repository.historyReadSupported(),
+                ))
             }
 
             val permissions = when {
@@ -83,13 +88,15 @@ class DashboardViewModel(
             _state.update { it.copy(isSyncing = true, syncFailed = false) }
             try {
                 sync.syncRecent()
+                // Today is on screen now; the older days follow (only the first time).
+                sync.loadHistoryIfNeeded { done, total -> _state.update { it.copy(historyProgress = done to total) } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 AppLog.e(TAG, "Sync failed", e)
                 _state.update { it.copy(syncFailed = true) }
             } finally {
-                _state.update { it.copy(isSyncing = false) }
+                _state.update { it.copy(isSyncing = false, historyProgress = null) }
             }
         }
     }

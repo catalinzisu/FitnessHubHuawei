@@ -245,8 +245,10 @@ private fun MetricCard(
 @Composable
 private fun SyncFooter(state: DashboardUiState) {
     val summary = state.summary
+    val history = state.historyProgress
     val text = when {
         state.syncFailed -> stringResource(R.string.sync_error)
+        history != null -> stringResource(R.string.history_loading, history.first, history.second)
         summary == null -> stringResource(R.string.never_synced)
         else -> {
             val time = Instant.ofEpochMilli(summary.syncedAt)

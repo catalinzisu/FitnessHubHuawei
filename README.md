@@ -37,6 +37,11 @@ server/                     Ktor backend (own README)
 shared/                     the API's JSON classes, used by both app and server
 ```
 
+## Credits
+
+Exercise photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain, Unlicense),
+cropped and resized in `app/src/main/res/drawable-nodpi/ex_*.webp`.
+
 ## Build and run
 - **App:** open the folder in Android Studio (a version that supports AGP 9.5), let Gradle sync, press Run.
 - **Server:** `./gradlew :server:run`, then `curl http://localhost:8080/health`.

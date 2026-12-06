@@ -26,12 +26,6 @@ object SetSuggestions {
         return Suggestion(firstPrevious.weightKg, firstPrevious.reps)
     }
 
-    /** "80 × 8, 80 × 8, 77.5 × 7" for the working sets; null if there are none. */
-    fun summary(sets: List<SetEntryEntity>): String? =
-        sets.filter { !it.isWarmup }
-            .takeIf { it.isNotEmpty() }
-            ?.joinToString(", ") { WorkoutFormat.formatSet(it.weightKg, it.reps) }
-
     fun workingSets(sets: List<SetEntryEntity>): List<LiftSet> =
         sets.filter { !it.isWarmup }.map { LiftSet(it.weightKg, it.reps) }
 }

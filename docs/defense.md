@@ -40,7 +40,9 @@ Ordinea demo-ului (aprox. 5 minute):
 
 ### C1. UI/UX & design (1 p)
 
-- **Material 3** peste tot; temă cu culori dinamice (Android 12+) și **dark/light** după sistem: `app/ui/theme/Theme.kt`.
+- **Material 3** peste tot, cu o temă proprie **dark** (stil aplicații de sală: fundal aproape negru, carduri puțin mai deschise, un singur accent albastru, verde pentru seturile făcute): `app/ui/theme/Theme.kt`. Culorile pe care Material 3 nu le are (rândul de set făcut, recordurile) sunt în `ExtraColors`, citite cu `FitnessHubTheme.extra`.
+- Exercițiile au **poze** (`app/gym/ExerciseImages.kt`, fișierele în `res/drawable-nodpi/ex_*.webp`, din free-exercise-db, domeniu public), afișate rotund de `app/ui/common/ExerciseThumbnail.kt`; exercițiile fără poză arată inițiala.
+- Ecranul de antrenament e un **tabel de seturi** (SET / PREVIOUS / KG / REPS / ✓): setul următor e precompletat, ✓ îl salvează, rândurile făcute devin verzi.
 - **Responsive**: pe ecran lat (tabletă, telefon în landscape) tab-urile trec într-un `NavigationRail` lateral, altfel `NavigationBar` jos. Decizia e în `app/ui/navigation/AppNavHost.kt` (`BoxWithConstraints`).
 - **Stări explicite**: loading (indicator), empty (text „nimic încă”), error (card cu „Try again”). Exemplu complet: `app/ui/stats/WeeklyStatsScreen.kt` (toate cinci: loading, gol, eroare, offline cu date vechi, nelogat).
 - Componente comune ca să arate la fel peste tot: `app/ui/common/CommonComponents.kt` (`InfoCard`), `app/ui/common/Charts.kt`.
@@ -135,6 +137,8 @@ Ordinea demo-ului (aprox. 5 minute):
 ### C9. Funcționalitate avansată (1 p)
 
 - **Health Connect**: date reale de la ceas (pași, puls, somn, calorii) și scrierea antrenamentelor înapoi. Fișiere: `app/data/health/HealthConnectSource.kt`, permisiunile în `HealthPermissions.kt`.
+  - Totalul pe zi îl cere de la Health Connect (`aggregate`). Dacă vine gol (aplicația sursă, de ex. Gadgetbridge, nu e în lista de prioritate a Health Connect), adună singură înregistrările pe minut, dintr-o singură aplicație ca să nu numere de două ori: `app/data/health/RawTotals.kt` (testat în `RawTotalsTest`).
+  - La prima pornire încarcă ultimele 8 săptămâni (`HealthSync.loadHistoryIfNeeded`); datele mai vechi de 30 de zile cer permisiunea „Past data” (`READ_HEALTH_DATA_HISTORY`).
 - **WorkManager** (exemplu dat în barem): citire Health Connect în fundal la 3 ore (`app/sync/SyncWorker.kt`) și sincronizare cu serverul (`ServerSyncWorker.kt`), cu constrângeri și retry.
 - În plus: AI coach cu Gemini prin serverul propriu, cu previzualizarea datelor trimise; import din exportul HUAWEI Health.
 
@@ -206,7 +210,10 @@ Aplicația nu are nicio cheie AI: întrebările trec prin serverul nostru, care 
 | `collectAsStateWithLifecycle()` | citește un `StateFlow` doar cât ecranul e vizibil |
 | `Scaffold`, `TopAppBar`, `SnackbarHost` | scheletul Material 3 al unui ecran |
 | `LocalLocale`, `LocalResources` | limba și resursele curente, citite astfel încât UI-ul se actualizează dacă se schimbă |
-| `MaterialTheme`, `dynamicLightColorScheme` / `dynamicDarkColorScheme` | culorile și tipografia aplicației; pe Android 12+ culorile vin din wallpaper, dark/light după sistem |
+| `MaterialTheme`, `darkColorScheme(...)` | culorile, formele și tipografia aplicației; schema e fixă (dark), aceeași pe orice telefon |
+| `CompositionLocalProvider`, `staticCompositionLocalOf` | dau mai departe în tot arborele UI o valoare (aici `ExtraColors`) fără s-o treci ca parametru |
+| `BasicTextField` + `decorationBox` | câmp de text fără stilul Material, cu aspect propriu (căsuțele KG / REPS din tabel) |
+| `painterResource(R.drawable...)` | încarcă o imagine din resursele aplicației (pozele exercițiilor) |
 
 ### Room
 

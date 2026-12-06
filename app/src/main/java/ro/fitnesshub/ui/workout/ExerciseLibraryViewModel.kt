@@ -20,7 +20,11 @@ import ro.fitnesshub.data.db.ExerciseEntity
 import ro.fitnesshub.gym.ExerciseLibrary
 
 /** The "add custom exercise" dialog. [error] is the message of the last failed save, if any. */
-data class AddExerciseState(@param:StringRes val error: Int? = null)
+data class AddExerciseState(
+    @param:StringRes val error: Int? = null,
+    /** Name already filled in, e.g. the search text when nothing matched it. */
+    val initialName: String = "",
+)
 
 data class ExerciseLibraryUiState(
     val query: String = "",
@@ -46,7 +50,7 @@ class ExerciseLibraryViewModel(private val repository: GymRepository) : ViewMode
     val state: StateFlow<ExerciseLibraryUiState> =
         combine(repository.exercises, input) { exercises, input ->
             val q = input.query.trim()
-            val filtered = if (q.isEmpty()) exercises else exercises.filter { it.name.contains(q, ignoreCase = true) }
+            val filtered = if (q.isEmpty()) exercises else exercises.filter { ExerciseLibrary.matches(it.name, q) }
             ExerciseLibraryUiState(
                 query = input.query,
                 groups = filtered.groupBy { it.primaryMuscle }
@@ -61,7 +65,8 @@ class ExerciseLibraryViewModel(private val repository: GymRepository) : ViewMode
 
     // ---- Add custom exercise ----
 
-    fun openAddDialog() = input.update { it.copy(addDialog = AddExerciseState()) }
+    /** Opens the "New exercise" dialog; [name] pre-fills it (the search text). */
+    fun openAddDialog(name: String = "") = input.update { it.copy(addDialog = AddExerciseState(initialName = name.trim())) }
 
     fun closeAddDialog() = input.update { it.copy(addDialog = null) }
 

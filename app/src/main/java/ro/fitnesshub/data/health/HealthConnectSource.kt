@@ -22,6 +22,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.math.roundToLong
 import kotlin.reflect.KClass
 
 /**
@@ -46,6 +47,13 @@ class HealthConnectSource(private val context: Context) : HealthDataSource {
     fun backgroundReadSupported(): Boolean =
         client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) ==
             HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+
+    fun historyReadSupported(): Boolean =
+        client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) ==
+            HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+
+    suspend fun canReadHistory(): Boolean =
+        historyReadSupported() && HealthPermissions.HISTORY in grantedPermissions()
 
     suspend fun canReadInBackground(): Boolean =
         backgroundReadSupported() && HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in grantedPermissions()
@@ -156,20 +164,71 @@ class HealthConnectSource(private val context: Context) : HealthDataSource {
             null
         }
 
-        val origins = day?.dataOrigins.orEmpty() + sleep?.dataOrigins.orEmpty()
+        // Health Connect's totals can be empty although the records are there (an app missing from
+        // its priority list): then add up the records ourselves, from one app (see RawTotals).
+        val rawSources = mutableSetOf<String>()
+        suspend fun <T : Record> rawTotal(type: KClass<T>, from: Instant, to: Instant, value: (T) -> Double): Double? {
+            if (!canRead(type)) return null
+            val total = RawTotals.fromOneSource(
+                readAll(type, from, to).map { RawTotals.Entry(it.metadata.dataOrigin.packageName, value(it)) },
+            ) ?: return null
+            rawSources += total.source
+            return total.value
+        }
+        val restingHr = day?.get(RestingHeartRateRecord.BPM_AVG)
+            ?: if (canRead(RestingHeartRateRecord::class)) {
+                RawTotals.averageFromOneSource(
+                    readAll(RestingHeartRateRecord::class, dayStart, dayEnd)
+                        .map { RawTotals.Entry(it.metadata.dataOrigin.packageName, it.beatsPerMinute.toDouble()) },
+                )?.let { rawSources += it.source; it.value.roundToLong() }
+            } else {
+                null
+            }
+        val steps = day?.get(StepsRecord.COUNT_TOTAL)
+            ?: rawTotal(StepsRecord::class, dayStart, dayEnd) { it.count.toDouble() }?.toLong()
+        val distanceMeters = day?.get(DistanceRecord.DISTANCE_TOTAL)?.inMeters
+            ?: rawTotal(DistanceRecord::class, dayStart, dayEnd) { it.distance.inMeters }
+        val aggregatedActive = day?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories
+        val activeKcal = aggregatedActive
+            ?: rawTotal(ActiveCaloriesBurnedRecord::class, dayStart, dayEnd) { it.energy.inKilocalories }
+        // Health Connect's total = what the apps in its priority list wrote + its own estimate of the
+        // calories burned at rest. If the active calories had to be added up from raw records, its
+        // total left the watch out: take the watch's own total, or the estimate + the active calories.
+        val aggregatedTotal = day?.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL)?.inKilocalories
+        val totalKcal = if (aggregatedActive == null && activeKcal != null) {
+            rawTotal(TotalCaloriesBurnedRecord::class, dayStart, dayEnd) { it.energy.inKilocalories }
+                ?: aggregatedTotal?.plus(activeKcal)
+        } else {
+            aggregatedTotal
+        }
+        val sleepMinutes = sleep?.get(SleepSessionRecord.SLEEP_DURATION_TOTAL)?.toMinutes()
+            ?: if (canReadSleep) {
+                val nightStart = date.minusDays(1).atTime(18, 0).atZone(zone).toInstant()
+                val nightEnd = minOf(date.atTime(18, 0).atZone(zone).toInstant(), now)
+                rawTotal(SleepSessionRecord::class, nightStart, nightEnd) { session ->
+                    val awake = session.stages.filter { mapStage(it.stage) == SleepStageType.AWAKE }.map { it.startTime to it.endTime }
+                    RawTotals.asleepMinutes(session.startTime, session.endTime, awake)
+                }?.toLong()
+            } else {
+                null
+            }
+
+        val origins = (day?.dataOrigins.orEmpty() + sleep?.dataOrigins.orEmpty()).map { it.packageName } + rawSources
 
         return DailySummary(
             date = date,
-            steps = day?.get(StepsRecord.COUNT_TOTAL),
-            distanceMeters = day?.get(DistanceRecord.DISTANCE_TOTAL)?.inMeters,
-            activeKcal = day?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories,
-            totalKcal = day?.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL)?.inKilocalories,
+            steps = steps,
+            distanceMeters = distanceMeters,
+            activeKcal = activeKcal,
+            // Health Connect gives its at-rest estimate even when no app measured any activity that
+            // day: without active calories from the watch it would be only that estimate, so show nothing.
+            totalKcal = totalKcal?.takeIf { activeKcal != null },
             avgHr = day?.get(HeartRateRecord.BPM_AVG),
             minHr = day?.get(HeartRateRecord.BPM_MIN),
             maxHr = day?.get(HeartRateRecord.BPM_MAX),
-            restingHr = day?.get(RestingHeartRateRecord.BPM_AVG),
-            sleepMinutes = sleep?.get(SleepSessionRecord.SLEEP_DURATION_TOTAL)?.toMinutes(),
-            sources = origins.map { it.packageName }.toSet(),
+            restingHr = restingHr,
+            sleepMinutes = sleepMinutes,
+            sources = origins.toSet(),
         )
     }
 

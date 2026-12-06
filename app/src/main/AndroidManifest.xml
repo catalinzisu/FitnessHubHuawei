@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <!-- Lets the periodic sync run while the app is closed (Health Connect asks the user). -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- Data older than 30 days (Settings > Past data), so the coach gets 8 weeks of watch data. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
     <!-- Finished gym sessions are saved to Health Connect. -->
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <!-- Settings > Import HUAWEI Health export: writes that history to Health Connect.

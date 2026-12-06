@@ -1,58 +1,344 @@
 [
-  { "name": "Barbell Bench Press", "type": "compound", "muscle": "chest", "equipment": "barbell" },
-  { "name": "Incline Barbell Bench Press", "type": "compound", "muscle": "chest", "equipment": "barbell" },
-  { "name": "Dumbbell Bench Press", "type": "compound", "muscle": "chest", "equipment": "dumbbell" },
-  { "name": "Incline Dumbbell Press", "type": "compound", "muscle": "chest", "equipment": "dumbbell" },
-  { "name": "Machine Chest Press", "type": "compound", "muscle": "chest", "equipment": "machine" },
-  { "name": "Cable Fly", "type": "isolation", "muscle": "chest", "equipment": "cable" },
-  { "name": "Pec Deck", "type": "isolation", "muscle": "chest", "equipment": "machine" },
-  { "name": "Push-up", "type": "compound", "muscle": "chest", "equipment": "bodyweight" },
-
-  { "name": "Deadlift", "type": "compound", "muscle": "back", "equipment": "barbell" },
-  { "name": "Barbell Row", "type": "compound", "muscle": "back", "equipment": "barbell" },
-  { "name": "One-Arm Dumbbell Row", "type": "compound", "muscle": "back", "equipment": "dumbbell" },
-  { "name": "Pull-up", "type": "compound", "muscle": "back", "equipment": "bodyweight" },
-  { "name": "Chin-up", "type": "compound", "muscle": "back", "equipment": "bodyweight" },
-  { "name": "Lat Pulldown", "type": "compound", "muscle": "back", "equipment": "cable" },
-  { "name": "Seated Cable Row", "type": "compound", "muscle": "back", "equipment": "cable" },
-  { "name": "Chest-Supported T-Bar Row", "type": "compound", "muscle": "back", "equipment": "machine" },
-
-  { "name": "Overhead Press", "type": "compound", "muscle": "shoulders", "equipment": "barbell" },
-  { "name": "Seated Dumbbell Shoulder Press", "type": "compound", "muscle": "shoulders", "equipment": "dumbbell" },
-  { "name": "Dumbbell Lateral Raise", "type": "isolation", "muscle": "shoulders", "equipment": "dumbbell" },
-  { "name": "Cable Lateral Raise", "type": "isolation", "muscle": "shoulders", "equipment": "cable" },
-  { "name": "Rear Delt Fly", "type": "isolation", "muscle": "shoulders", "equipment": "dumbbell" },
-  { "name": "Face Pull", "type": "isolation", "muscle": "shoulders", "equipment": "cable" },
-
-  { "name": "Barbell Curl", "type": "isolation", "muscle": "biceps", "equipment": "barbell" },
-  { "name": "Dumbbell Curl", "type": "isolation", "muscle": "biceps", "equipment": "dumbbell" },
-  { "name": "Hammer Curl", "type": "isolation", "muscle": "biceps", "equipment": "dumbbell" },
-  { "name": "Preacher Curl", "type": "isolation", "muscle": "biceps", "equipment": "machine" },
-  { "name": "Cable Curl", "type": "isolation", "muscle": "biceps", "equipment": "cable" },
-
-  { "name": "Triceps Pushdown", "type": "isolation", "muscle": "triceps", "equipment": "cable" },
-  { "name": "Overhead Cable Triceps Extension", "type": "isolation", "muscle": "triceps", "equipment": "cable" },
-  { "name": "Skull Crusher", "type": "isolation", "muscle": "triceps", "equipment": "barbell" },
-  { "name": "Close-Grip Bench Press", "type": "compound", "muscle": "triceps", "equipment": "barbell" },
-  { "name": "Dips", "type": "compound", "muscle": "triceps", "equipment": "bodyweight" },
-
-  { "name": "Back Squat", "type": "compound", "muscle": "quads", "equipment": "barbell" },
-  { "name": "Front Squat", "type": "compound", "muscle": "quads", "equipment": "barbell" },
-  { "name": "Leg Press", "type": "compound", "muscle": "quads", "equipment": "machine" },
-  { "name": "Hack Squat", "type": "compound", "muscle": "quads", "equipment": "machine" },
-  { "name": "Bulgarian Split Squat", "type": "compound", "muscle": "quads", "equipment": "dumbbell" },
-  { "name": "Leg Extension", "type": "isolation", "muscle": "quads", "equipment": "machine" },
-
-  { "name": "Romanian Deadlift", "type": "compound", "muscle": "hamstrings", "equipment": "barbell" },
-  { "name": "Lying Leg Curl", "type": "isolation", "muscle": "hamstrings", "equipment": "machine" },
-  { "name": "Seated Leg Curl", "type": "isolation", "muscle": "hamstrings", "equipment": "machine" },
-
-  { "name": "Barbell Hip Thrust", "type": "compound", "muscle": "glutes", "equipment": "barbell" },
-  { "name": "Cable Glute Kickback", "type": "isolation", "muscle": "glutes", "equipment": "cable" },
-
-  { "name": "Standing Calf Raise", "type": "isolation", "muscle": "calves", "equipment": "machine" },
-  { "name": "Seated Calf Raise", "type": "isolation", "muscle": "calves", "equipment": "machine" },
-
-  { "name": "Hanging Leg Raise", "type": "isolation", "muscle": "core", "equipment": "bodyweight" },
-  { "name": "Cable Crunch", "type": "isolation", "muscle": "core", "equipment": "cable" }
+  {
+    "name": "Barbell Bench Press",
+    "muscle": "chest",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Incline Barbell Bench Press",
+    "muscle": "chest",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Decline Barbell Bench Press",
+    "muscle": "chest",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Dumbbell Bench Press",
+    "muscle": "chest",
+    "equipment": "dumbbell",
+    "type": "compound"
+  },
+  {
+    "name": "Incline Dumbbell Press",
+    "muscle": "chest",
+    "equipment": "dumbbell",
+    "type": "compound"
+  },
+  {
+    "name": "Machine Chest Press",
+    "muscle": "chest",
+    "equipment": "machine",
+    "type": "compound"
+  },
+  {
+    "name": "Cable Fly",
+    "muscle": "chest",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Dumbbell Fly",
+    "muscle": "chest",
+    "equipment": "dumbbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Pec Deck",
+    "muscle": "chest",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Push-up",
+    "muscle": "chest",
+    "equipment": "bodyweight",
+    "type": "compound"
+  },
+  {
+    "name": "Deadlift",
+    "muscle": "back",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Barbell Row",
+    "muscle": "back",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "T-Bar Row",
+    "muscle": "back",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "One-Arm Dumbbell Row",
+    "muscle": "back",
+    "equipment": "dumbbell",
+    "type": "compound"
+  },
+  {
+    "name": "Pull-up",
+    "muscle": "back",
+    "equipment": "bodyweight",
+    "type": "compound"
+  },
+  {
+    "name": "Chin-up",
+    "muscle": "back",
+    "equipment": "bodyweight",
+    "type": "compound"
+  },
+  {
+    "name": "Lat Pulldown",
+    "muscle": "back",
+    "equipment": "cable",
+    "type": "compound"
+  },
+  {
+    "name": "Straight-Arm Pulldown",
+    "muscle": "back",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Seated Cable Row",
+    "muscle": "back",
+    "equipment": "cable",
+    "type": "compound"
+  },
+  {
+    "name": "Single-Arm Cable Row",
+    "muscle": "back",
+    "equipment": "cable",
+    "type": "compound"
+  },
+  {
+    "name": "Chest-Supported T-Bar Row",
+    "muscle": "back",
+    "equipment": "machine",
+    "type": "compound"
+  },
+  {
+    "name": "Overhead Press",
+    "muscle": "shoulders",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Seated Dumbbell Shoulder Press",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "type": "compound"
+  },
+  {
+    "name": "Dumbbell Lateral Raise",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Cable Lateral Raise",
+    "muscle": "shoulders",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Rear Delt Fly",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Reverse Pec Deck",
+    "muscle": "shoulders",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Face Pull",
+    "muscle": "shoulders",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Barbell Curl",
+    "muscle": "biceps",
+    "equipment": "barbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Dumbbell Curl",
+    "muscle": "biceps",
+    "equipment": "dumbbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Hammer Curl",
+    "muscle": "biceps",
+    "equipment": "dumbbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Preacher Curl",
+    "muscle": "biceps",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Spider Curl",
+    "muscle": "biceps",
+    "equipment": "barbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Cable Curl",
+    "muscle": "biceps",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Bayesian Cable Curl",
+    "muscle": "biceps",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Triceps Pushdown",
+    "muscle": "triceps",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Single-Arm Cable Pushdown",
+    "muscle": "triceps",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Overhead Cable Triceps Extension",
+    "muscle": "triceps",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Overhead Dumbbell Triceps Extension",
+    "muscle": "triceps",
+    "equipment": "dumbbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Skull Crusher",
+    "muscle": "triceps",
+    "equipment": "barbell",
+    "type": "isolation"
+  },
+  {
+    "name": "Close-Grip Bench Press",
+    "muscle": "triceps",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Dips",
+    "muscle": "triceps",
+    "equipment": "bodyweight",
+    "type": "compound"
+  },
+  {
+    "name": "Back Squat",
+    "muscle": "quads",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Front Squat",
+    "muscle": "quads",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Leg Press",
+    "muscle": "quads",
+    "equipment": "machine",
+    "type": "compound"
+  },
+  {
+    "name": "Hack Squat",
+    "muscle": "quads",
+    "equipment": "machine",
+    "type": "compound"
+  },
+  {
+    "name": "Bulgarian Split Squat",
+    "muscle": "quads",
+    "equipment": "dumbbell",
+    "type": "compound"
+  },
+  {
+    "name": "Leg Extension",
+    "muscle": "quads",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Romanian Deadlift",
+    "muscle": "hamstrings",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Lying Leg Curl",
+    "muscle": "hamstrings",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Seated Leg Curl",
+    "muscle": "hamstrings",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Barbell Hip Thrust",
+    "muscle": "glutes",
+    "equipment": "barbell",
+    "type": "compound"
+  },
+  {
+    "name": "Cable Glute Kickback",
+    "muscle": "glutes",
+    "equipment": "cable",
+    "type": "isolation"
+  },
+  {
+    "name": "Standing Calf Raise",
+    "muscle": "calves",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Seated Calf Raise",
+    "muscle": "calves",
+    "equipment": "machine",
+    "type": "isolation"
+  },
+  {
+    "name": "Hanging Leg Raise",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "type": "isolation"
+  },
+  {
+    "name": "Cable Crunch",
+    "muscle": "core",
+    "equipment": "cable",
+    "type": "isolation"
+  }
 ]

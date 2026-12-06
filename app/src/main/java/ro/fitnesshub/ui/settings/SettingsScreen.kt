@@ -158,6 +158,12 @@ fun SettingsScreen(
                 description = stringResource(R.string.settings_hc_desc),
                 onClick = { HealthConnectIntents.openSettings(context) },
             )
+            SettingsRow(
+                title = stringResource(R.string.settings_reload_history),
+                description = stringResource(R.string.settings_reload_history_desc),
+                enabled = !state.working,
+                onClick = viewModel::reloadHistory,
+            )
             OptionalAccessRow(
                 title = stringResource(R.string.settings_background_sync),
                 access = state.backgroundSync,
@@ -165,6 +171,15 @@ fun SettingsScreen(
                 offText = R.string.settings_background_sync_off,
                 unsupportedText = R.string.settings_background_sync_unsupported,
                 onRequest = { permissionLauncher.launch(setOf(HealthPermissions.BACKGROUND)) },
+            )
+            OptionalAccessRow(
+                title = stringResource(R.string.settings_history),
+                access = state.pastData,
+                onText = R.string.settings_history_on,
+                offText = R.string.settings_history_off,
+                unsupportedText = R.string.settings_history_unsupported,
+                // Today loads the older days again when it comes back (HealthSync.loadHistoryIfNeeded).
+                onRequest = { permissionLauncher.launch(setOf(HealthPermissions.HISTORY)) },
             )
             OptionalAccessRow(
                 title = stringResource(R.string.settings_export),

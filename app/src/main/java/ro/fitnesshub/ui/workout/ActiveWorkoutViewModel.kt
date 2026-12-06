@@ -251,8 +251,11 @@ class ActiveWorkoutViewModel(
         }
     }
 
-    fun deleteSet(id: Long) {
-        viewModelScope.launch { repository.deleteSet(id) }
+    /** The edit dialog's "Delete set": removes the set and closes the dialog. */
+    fun deleteEditedSet() {
+        val edit = editing.value ?: return
+        editing.value = null
+        viewModelScope.launch { repository.deleteSet(edit.set.id) }
     }
 
     fun addExercise(exerciseId: Long) {

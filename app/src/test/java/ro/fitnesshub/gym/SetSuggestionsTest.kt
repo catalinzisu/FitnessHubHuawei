@@ -41,11 +41,4 @@ class SetSuggestionsTest {
         val previous = listOf(set(80.0, 8))
         assertEquals(SetSuggestions.Suggestion(80.0, 8), SetSuggestions.next(current, previous))
     }
-
-    @Test
-    fun summary_skipsWarmups() {
-        val sets = listOf(set(40.0, 10, warmup = true), set(80.0, 8), set(77.5, 7))
-        assertEquals("80 × 8, 77.5 × 7", SetSuggestions.summary(sets))
-        assertNull(SetSuggestions.summary(listOf(set(40.0, 10, warmup = true))))
-    }
 }

@@ -55,16 +55,23 @@ object HealthPermissions {
     /** Lets WorkManager sync while the app is closed (only on Health Connect versions that support it). */
     val BACKGROUND: String = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
 
+    /**
+     * Data older than 30 days. Without it Health Connect only shows other apps' data (Gadgetbridge)
+     * from 30 days before the app first got access. Only on Health Connect versions that support it.
+     */
+    val HISTORY: String = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+
     /** Only used by the debug "Seed test data" tool (see src/debug/AndroidManifest.xml). */
     val SEED_WRITE: Set<String> = SeedDataWriter.RECORD_TYPES
         .map { HealthPermission.getWritePermission(it) }
         .toSet()
 
     /** What the permission screen asks for in this build. */
-    fun requested(backgroundSupported: Boolean): Set<String> = buildSet {
+    fun requested(backgroundSupported: Boolean, historySupported: Boolean): Set<String> = buildSet {
         addAll(READ)
         add(WRITE_WORKOUTS)
         if (backgroundSupported) add(BACKGROUND)
+        if (historySupported) add(HISTORY)
         if (BuildConfig.DEBUG) addAll(SEED_WRITE)
     }
 }

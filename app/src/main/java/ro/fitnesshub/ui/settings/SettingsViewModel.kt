@@ -27,8 +27,9 @@ import ro.fitnesshub.data.huawei.HuaweiImporter
 import ro.fitnesshub.data.remote.ApiError
 import ro.fitnesshub.data.remote.ApiResult
 import ro.fitnesshub.data.remote.FitnessApi
-import ro.fitnesshub.ui.common.toMessage
+import ro.fitnesshub.sync.HealthSync
 import ro.fitnesshub.ui.common.UiMessage
+import ro.fitnesshub.ui.common.toMessage
 import ro.fitnesshub.util.AppLog
 
 /** The account row: sign-in missing from the build, signed out, or signed in. */
@@ -45,6 +46,8 @@ data class SettingsUiState(
     val working: Boolean = false,
     val message: UiMessage? = null,
     val backgroundSync: OptionalAccess = OptionalAccess.Unknown,
+    /** Reading data older than 30 days. */
+    val pastData: OptionalAccess = OptionalAccess.Unknown,
     val workoutExport: OptionalAccess = OptionalAccess.Unknown,
     val account: AccountState = AccountState.SignedOut,
     /** AI coach explanations turned on (opt-in). */
@@ -65,6 +68,7 @@ class SettingsViewModel(
     private val coachConsent: CoachConsent,
     private val huaweiImporter: HuaweiImporter,
     private val demoWorkouts: DemoWorkoutSeeder,
+    private val healthSync: HealthSync,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -126,6 +130,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val (background, export) = try {
                 if (!healthConnect.isAvailable()) {
+                    _state.update { it.copy(pastData = OptionalAccess.Unsupported) }
                     OptionalAccess.Unsupported to OptionalAccess.Unsupported
                 } else {
                     val granted = healthConnect.grantedPermissions()
@@ -135,6 +140,12 @@ class SettingsViewModel(
                         else -> OptionalAccess.Off
                     }
                     val export = if (HealthPermissions.WRITE_WORKOUTS in granted) OptionalAccess.On else OptionalAccess.Off
+                    val pastData = when {
+                        !healthConnect.historyReadSupported() -> OptionalAccess.Unsupported
+                        HealthPermissions.HISTORY in granted -> OptionalAccess.On
+                        else -> OptionalAccess.Off
+                    }
+                    _state.update { it.copy(pastData = pastData) }
                     background to export
                 }
             } catch (e: CancellationException) {
@@ -145,6 +156,12 @@ class SettingsViewModel(
             }
             _state.update { it.copy(backgroundSync = background, workoutExport = export) }
         }
+    }
+
+    /** Reads the last 8 weeks from Health Connect again and says how many days had watch data. */
+    fun reloadHistory() = runTool {
+        val (withData, total) = healthSync.reloadHistory()
+        UiMessage(R.string.history_reloaded, listOf(withData, total))
     }
 
     fun seedTestData() = runTool {
@@ -225,6 +242,7 @@ class SettingsViewModel(
                     app.container.coachConsent,
                     app.container.huaweiImporter,
                     app.container.demoWorkoutSeeder,
+                    app.container.healthSync,
                 )
             }
         }
